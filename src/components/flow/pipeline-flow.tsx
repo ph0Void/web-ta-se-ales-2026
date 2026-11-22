@@ -19,14 +19,25 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
-import { ArrowRight, Check, Expand, Play, RotateCcw, Square, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Expand,
+  Play,
+  RotateCcw,
+  Square,
+  X,
+} from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Boton } from "@/components/ui/button";
 import { Insignia, Tarjeta, TituloTarjeta } from "@/components/ui/card";
 import type { EstadoNodo, NodoTelemetria } from "@/lib/eeg/types";
 import { useDemoStore } from "@/lib/store/demo-store";
-import { detenerAnimacionPipeline, iniciarSimulacionGuiada } from "@/lib/sync/demo-client";
+import {
+  detenerAnimacionPipeline,
+  iniciarSimulacionGuiada,
+} from "@/lib/sync/demo-client";
 import { cn } from "@/lib/utils";
 import { NodoPreview } from "./nodo-preview";
 
@@ -98,28 +109,46 @@ function PopupNodo({
   // El popup de hover es solo informativo: no tapa el hover del Nodo 2, que se abre a la derecha.
   const clases = cn(
     "fixed z-[200] rounded-xl border bg-card/98 p-3 shadow-2xl backdrop-blur",
-    interactivo ? "pointer-events-auto border-brand ring-1 ring-brand/30" : "pointer-events-none border-line",
+    interactivo
+      ? "pointer-events-auto border-brand ring-1 ring-brand/30"
+      : "pointer-events-none border-line",
   );
   const contenido = (
-    <ContenidoPopup nodo={nodo} miniatura={miniatura} modo={modo} paso={paso} onCerrar={onCerrar} />
+    <ContenidoPopup
+      nodo={nodo}
+      miniatura={miniatura}
+      modo={modo}
+      paso={paso}
+      onCerrar={onCerrar}
+    />
   );
 
   // Para Nodo 1 (esquina superior izquierda), abrir a la derecha si hay espacio para NO tapar Nodo 8 debajo
   if (nodo.id === 1 && rect.right + ancho + 20 < vw) {
     const topLat = Math.min(Math.max(12, rect.top), vh - altoEst - 16);
     return createPortal(
-      <div className={clases} style={{ width: ancho, left: rect.right + 12, top: topLat }} role="dialog" aria-live="polite">
+      <div
+        className={clases}
+        style={{ width: ancho, left: rect.right + 12, top: topLat }}
+        role="dialog"
+        aria-live="polite"
+      >
         {contenido}
       </div>,
       document.body,
     );
   }
 
-  const x = Math.min(Math.max(rect.left + rect.width / 2, ancho / 2 + 12), vw - ancho / 2 - 12);
+  const x = Math.min(
+    Math.max(rect.left + rect.width / 2, ancho / 2 + 12),
+    vw - ancho / 2 - 12,
+  );
   const cabeAbajo = rect.bottom + altoEst + 20 < vh;
   const cabeArriba = rect.top - altoEst - 12 > 0;
   const arriba = !cabeAbajo && cabeArriba;
-  const top = arriba ? Math.max(12, rect.top - 10) : Math.min(vh - altoEst - 16, rect.bottom + 10);
+  const top = arriba
+    ? Math.max(12, rect.top - 10)
+    : Math.min(vh - altoEst - 16, rect.bottom + 10);
 
   return createPortal(
     <div
@@ -156,7 +185,9 @@ function ContenidoPopup({
   return (
     <>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-xs font-bold">Nodo {nodo.id} · {nodo.titulo}</p>
+        <p className="min-w-0 truncate text-xs font-bold">
+          Nodo {nodo.id} · {nodo.titulo}
+        </p>
         <div className="flex shrink-0 items-center gap-1.5">
           {modo === "simulacion" && (
             <span className="num rounded bg-brand/15 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
@@ -194,10 +225,14 @@ function ContenidoPopup({
           {nodo.resumenSalida !== "—" ? nodo.resumenSalida : "aún sin datos"}
         </p>
         {modo === "fijado" && (
-          <p className="pt-0.5 text-[10px] font-medium text-brand">📌 Descripción fijada · pulsa ✕ o haz clic fuera para cerrarla</p>
+          <p className="pt-0.5 text-[10px] font-medium text-brand">
+            📌 Descripción fijada · pulsa ✕ o haz clic fuera para cerrarla
+          </p>
         )}
         {modo === "simulacion" && (
-          <p className="pt-0.5 text-[10px] font-medium text-brand">Simulación en curso · usa «Continuar» o «Detener» en la cabecera</p>
+          <p className="pt-0.5 text-[10px] font-medium text-brand">
+            Simulación en curso · usa «Continuar» o «Detener» en la cabecera
+          </p>
         )}
       </div>
     </>
@@ -236,19 +271,29 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
   const [hoverLocal, setHoverLocal] = useState(false);
   const destacado = simulacionActiva && pasoDestacado === nodo.id;
   const otroFijado = fijadoGlobal !== null && fijadoGlobal !== nodo.id;
-  const mostrarHover = !simulacionActiva && !otroFijado && (fijado || (hoverLocal && hoverGlobal === nodo.id));
-  const modoPopup: ModoPopup = destacado ? "simulacion" : fijado ? "fijado" : "hover";
-  const mostrarPopup = !ocultarPopups && rect !== null && (destacado || mostrarHover);
+  const mostrarHover =
+    !simulacionActiva &&
+    !otroFijado &&
+    (fijado || (hoverLocal && hoverGlobal === nodo.id));
+  const modoPopup: ModoPopup = destacado
+    ? "simulacion"
+    : fijado
+      ? "fijado"
+      : "hover";
+  const mostrarPopup =
+    !ocultarPopups && rect !== null && (destacado || mostrarHover);
   const enProceso = nodo.estado === "procesando";
   const color = COLOR_ESTADO[nodo.estado];
   const pr = nodo.previewData;
   const esRes = nodo.id === 8;
   const cerrados = pr.tipo === "resultado" && pr.estado === "cerrados";
-  const colorRes = pr.tipo === "resultado" ? (cerrados ? "#F59E0B" : "#06B6D4") : color;
+  const colorRes =
+    pr.tipo === "resultado" ? (cerrados ? "#F59E0B" : "#06B6D4") : color;
 
   useEffect(() => {
     if (!destacado) return;
-    const actualizar = () => setRect(ref.current?.getBoundingClientRect() ?? null);
+    const actualizar = () =>
+      setRect(ref.current?.getBoundingClientRect() ?? null);
     actualizar();
     window.addEventListener("scroll", actualizar, true);
     window.addEventListener("resize", actualizar);
@@ -314,22 +359,64 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
         }}
         className={cn(
           "cursor-pointer rounded-xl bg-card p-3 text-fg transition-all duration-150 hover:shadow-lg",
-          esRes ? "w-[274px] border-[2.5px] shadow-md" : "w-[242px] border-[1.8px] shadow-sm",
+          esRes
+            ? "w-[274px] border-[2.5px] shadow-md"
+            : "w-[242px] border-[1.8px] shadow-sm",
           enProceso && "scale-[1.03] shadow-lg ring-4 ring-blue-500/25",
-          seleccionado && !enProceso && "ring-2 ring-brand ring-offset-2 ring-offset-bg",
+          seleccionado &&
+            !enProceso &&
+            "ring-2 ring-brand ring-offset-2 ring-offset-bg",
           fijado && "ring-2 ring-brand/60",
         )}
-        style={{ borderColor: esRes ? colorRes : enProceso ? "#2563EB" : nodo.estado === "listo" ? "#10B981" : "var(--line)" }}
+        style={{
+          borderColor: esRes
+            ? colorRes
+            : enProceso
+              ? "#2563EB"
+              : nodo.estado === "listo"
+                ? "#10B981"
+                : "var(--line)",
+        }}
         role="button"
         tabIndex={0}
         aria-label={`Nodo ${nodo.id}: ${nodo.titulo}`}
       >
-        <Handle id="tl" type="target" position={Position.Left} style={handlePunto} />
-        <Handle id="tr" type="target" position={Position.Right} style={handlePunto} />
-        <Handle id="tt" type="target" position={Position.Top} style={handlePunto} />
-        <Handle id="sr" type="source" position={Position.Right} style={handlePunto} />
-        <Handle id="sl" type="source" position={Position.Left} style={handlePunto} />
-        <Handle id="sb" type="source" position={Position.Bottom} style={handlePunto} />
+        <Handle
+          id="tl"
+          type="target"
+          position={Position.Left}
+          style={handlePunto}
+        />
+        <Handle
+          id="tr"
+          type="target"
+          position={Position.Right}
+          style={handlePunto}
+        />
+        <Handle
+          id="tt"
+          type="target"
+          position={Position.Top}
+          style={handlePunto}
+        />
+        <Handle
+          id="sr"
+          type="source"
+          position={Position.Right}
+          style={handlePunto}
+        />
+        <Handle
+          id="sl"
+          type="source"
+          position={Position.Left}
+          style={handlePunto}
+        />
+        <Handle
+          id="sb"
+          type="source"
+          position={Position.Bottom}
+          style={handlePunto}
+        />
 
         {esRes ? (
           <div>
@@ -337,9 +424,15 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
               <span className="num text-[10px] font-bold uppercase tracking-wider text-muted">
                 NODO 8 · RESULTADO
               </span>
-              <span className="flex items-center gap-1 text-[10px] font-semibold" style={{ color }}>
+              <span
+                className="flex items-center gap-1 text-[10px] font-semibold"
+                style={{ color }}
+              >
                 <span
-                  className={cn("h-2 w-2 rounded-full", enProceso && "animate-ping")}
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    enProceso && "animate-ping",
+                  )}
                   style={{ background: color }}
                 />
                 {nodo.estado}
@@ -348,14 +441,20 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
 
             {pr.tipo === "resultado" ? (
               <div className="mt-1.5">
-                <p className="text-xl font-extrabold leading-tight" style={{ color: colorRes }}>
+                <p
+                  className="text-xl font-extrabold leading-tight"
+                  style={{ color: colorRes }}
+                >
                   {pr.titulo}
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
                   {[
                     ["α µV²", `${pr.alfa.toFixed(0)}`],
                     ["α/β", pr.razon.toFixed(2)],
-                    ["Δα %", `${pr.deltaAlfaPct >= 0 ? "+" : ""}${pr.deltaAlfaPct.toFixed(0)}`],
+                    [
+                      "Δα %",
+                      `${pr.deltaAlfaPct >= 0 ? "+" : ""}${pr.deltaAlfaPct.toFixed(0)}`,
+                    ],
                   ].map(([k, v]) => (
                     <div key={k} className="rounded-md bg-soft px-1 py-1">
                       <p className="text-[9px] font-semibold text-muted">{k}</p>
@@ -364,12 +463,16 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
                   ))}
                 </div>
                 {pieResultado && (
-                  <p className="num mt-2 truncate text-[10px] text-muted">{pieResultado}</p>
+                  <p className="num mt-2 truncate text-[10px] text-muted">
+                    {pieResultado}
+                  </p>
                 )}
               </div>
             ) : (
               <p className="mt-2 text-xs font-medium text-muted">
-                {enProceso ? "Consolidando veredicto…" : "Esperando captura ocular…"}
+                {enProceso
+                  ? "Consolidando veredicto…"
+                  : "Esperando captura ocular…"}
               </p>
             )}
           </div>
@@ -379,12 +482,18 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
               <span
                 className={cn(
                   "num grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-bold",
-                  enProceso ? "bg-blue-600 text-white" : nodo.estado === "listo" ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-soft text-fg",
+                  enProceso
+                    ? "bg-blue-600 text-white"
+                    : nodo.estado === "listo"
+                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                      : "bg-soft text-fg",
                 )}
               >
                 {nodo.id}
               </span>
-              <p className="text-[12.5px] font-semibold leading-snug">{nodo.titulo}</p>
+              <p className="text-[12.5px] font-semibold leading-snug">
+                {nodo.titulo}
+              </p>
             </div>
 
             <p className="mt-1.5 line-clamp-1 text-[10.5px] text-muted">
@@ -396,15 +505,23 @@ const EtapaNode = memo(function EtapaNode({ data }: NodeProps<NodoFlow>) {
             </p>
 
             <div className="mt-1.5 flex items-center justify-between border-t border-line/60 pt-1.5 text-[10px]">
-              <span className="flex items-center gap-1.5 font-semibold" style={{ color }}>
+              <span
+                className="flex items-center gap-1.5 font-semibold"
+                style={{ color }}
+              >
                 <span
-                  className={cn("h-2 w-2 rounded-full", enProceso && "animate-ping")}
+                  className={cn(
+                    "h-2 w-2 rounded-full",
+                    enProceso && "animate-ping",
+                  )}
                   style={{ background: color }}
                 />
                 {nodo.estado}
               </span>
               <span className="num text-muted">
-                {nodo.tiempoMs !== null ? `${nodo.tiempoMs.toFixed(1)} ms` : "— ms"}
+                {nodo.tiempoMs !== null
+                  ? `${nodo.tiempoMs.toFixed(1)} ms`
+                  : "— ms"}
               </span>
             </div>
           </>
@@ -492,15 +609,35 @@ function Flujo({
         },
         draggable: false,
       })),
-    [nodos, miniatura, pieResultado, seleccion, fijado, hover, ampliado, esModal, pasoDestacado, simulacionActiva, onSeleccionar, onFijar, onDesfijar, onHover],
+    [
+      nodos,
+      miniatura,
+      pieResultado,
+      seleccion,
+      fijado,
+      hover,
+      ampliado,
+      esModal,
+      pasoDestacado,
+      simulacionActiva,
+      onSeleccionar,
+      onFijar,
+      onDesfijar,
+      onHover,
+    ],
   );
   const aristas = useMemo<Edge[]>(
     () =>
       nodos.slice(0, 7).map((n, i) => {
         const sig = nodos[i + 1];
-        const enTransito = sig.estado === "procesando" || n.estado === "procesando";
+        const enTransito =
+          sig.estado === "procesando" || n.estado === "procesando";
         const completado = n.estado === "listo" && sig.estado === "listo";
-        const color = enTransito ? "#2563EB" : completado ? "#06B6D4" : "#94A3B8";
+        const color = enTransito
+          ? "#2563EB"
+          : completado
+            ? "#06B6D4"
+            : "#94A3B8";
         return {
           id: `e${n.id}`,
           source: String(n.id),
@@ -560,15 +697,21 @@ function Inspector({ nodo }: { nodo: NodoTelemetria }) {
         <p className="mt-0.5 leading-relaxed text-muted">{TEORIA[nodo.id]}</p>
       </div>
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Entrada</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          Entrada
+        </p>
         <p className="mt-0.5 font-medium text-fg">{nodo.resumenEntrada}</p>
       </div>
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Salida</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          Salida
+        </p>
         <p className="mt-0.5 font-medium text-fg">{nodo.resumenSalida}</p>
       </div>
       <div className="sm:text-right">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">Tiempo</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          Tiempo
+        </p>
         <p className="num mt-0.5 font-bold text-fg">
           {nodo.tiempoMs !== null ? `${nodo.tiempoMs.toFixed(2)} ms` : "— ms"}
         </p>
@@ -581,8 +724,14 @@ function Leyenda() {
   return (
     <div className="hidden flex-wrap items-center gap-3 sm:flex">
       {(Object.keys(COLOR_ESTADO) as EstadoNodo[]).map((e) => (
-        <span key={e} className="flex items-center gap-1.5 text-[11px] text-muted">
-          <span className="h-2 w-2 rounded-full" style={{ background: COLOR_ESTADO[e] }} />
+        <span
+          key={e}
+          className="flex items-center gap-1.5 text-[11px] text-muted"
+        >
+          <span
+            className="h-2 w-2 rounded-full"
+            style={{ background: COLOR_ESTADO[e] }}
+          />
           {e}
         </span>
       ))}
@@ -616,8 +765,13 @@ function ControlesDiagrama({
   return (
     <>
       {etapaProceso !== null && (
-        <Insignia color="brand" className={simulacionActiva ? undefined : "animate-pulse"}>
-          {simulacionActiva ? `Paso ${paso}/8 · en pausa` : `Procesando etapa ${paso}/8…`}
+        <Insignia
+          color="brand"
+          className={simulacionActiva ? undefined : "animate-pulse"}
+        >
+          {simulacionActiva
+            ? `Paso ${paso}/8 · en pausa`
+            : `Procesando etapa ${paso}/8…`}
         </Insignia>
       )}
       <Leyenda />
@@ -648,17 +802,31 @@ function ControlesDiagrama({
             tamano="sm"
             variante="ok"
             onClick={onAvanzar}
-            title={paso === 8 ? "Completa la simulación y marca todas las etapas como listas" : "Avanza a la siguiente etapa"}
+            title={
+              paso === 8
+                ? "Completa la simulación y marca todas las etapas como listas"
+                : "Avanza a la siguiente etapa"
+            }
           >
             {paso === 8 ? <Check size={13} /> : <ArrowRight size={13} />}
             {paso === 8 ? "Finalizar" : "Continuar →"}
           </Boton>
-          <Boton tamano="sm" variante="peligro" onClick={onDetener} title="Detiene la simulación y restaura el diagrama">
+          <Boton
+            tamano="sm"
+            variante="peligro"
+            onClick={onDetener}
+            title="Detiene la simulación y restaura el diagrama"
+          >
             <Square size={13} /> Detener
           </Boton>
         </>
       )}
-      <Boton tamano="sm" onClick={onRepetir} disabled={ocupado} title="Repite la simulación didáctica">
+      <Boton
+        tamano="sm"
+        onClick={onRepetir}
+        disabled={ocupado}
+        title="Repite la simulación didáctica"
+      >
         <RotateCcw size={13} /> Repetir
       </Boton>
     </>
@@ -741,10 +909,14 @@ export function DiagramaPipeline() {
   return (
     <Tarjeta className="p-4 sm:p-5">
       <TituloTarjeta
-        sub="Pasa el cursor por un recuadro y haz clic para fijar su descripción (✕, Esc o clic fuera) · ▶ Ejecutar inicia la simulación 1 → 8 con pausa: Continuar, Finalizar y Detener"
-        derecha={<div className="flex flex-wrap items-center gap-2 sm:gap-3">{renderControles(false)}</div>}
+        sub="Pasos del recorrido de la señal desde la etapa 1 hasta la etapa 8"
+        derecha={
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            {renderControles(false)}
+          </div>
+        }
       >
-        Pipeline multimodal · 7 etapas + Nodo 8 Resultado
+        Etapas de procesamiento
       </TituloTarjeta>
 
       {/* Barra táctil de progreso de las 8 etapas (siempre visible y óptima para celular) */}
@@ -772,7 +944,9 @@ export function DiagramaPipeline() {
                 style={{ background: COLOR_ESTADO[n.estado] }}
               />
               <span className="num font-bold">{n.id}.</span>
-              <span className="max-w-[110px] truncate">{n.id === 8 ? "Resultado" : n.titulo.split(" (")[0]}</span>
+              <span className="max-w-[110px] truncate">
+                {n.id === 8 ? "Resultado" : n.titulo.split(" (")[0]}
+              </span>
             </button>
           );
         })}
@@ -818,9 +992,15 @@ export function DiagramaPipeline() {
       {ampliado &&
         typeof document !== "undefined" &&
         createPortal(
-          <div className="fixed inset-0 z-[90] flex flex-col bg-bg" role="dialog" aria-label="Vista ampliada del pipeline">
+          <div
+            className="fixed inset-0 z-[90] flex flex-col bg-bg"
+            role="dialog"
+            aria-label="Vista ampliada del pipeline"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card px-4 py-2.5 sm:px-5">
-              <p className="text-sm font-semibold">Vista ampliada del pipeline</p>
+              <p className="text-sm font-semibold">
+                Vista ampliada del pipeline
+              </p>
               <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                 {renderControles(true)}
                 <button
