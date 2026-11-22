@@ -31,6 +31,11 @@ export async function GET() {
   const hist = leerHistorico();
   const ia = resolverIa();
   const pub = path.join(process.cwd(), "public");
+  const mediapipe = path.join(pub, "mediapipe");
+  const mediapipeOk =
+    fs.existsSync(path.join(mediapipe, "face_landmarker.task")) &&
+    fs.existsSync(path.join(mediapipe, "wasm", "vision_wasm_internal.js")) &&
+    fs.existsSync(path.join(mediapipe, "wasm", "vision_wasm_internal.wasm"));
   const muestras = fs.existsSync(path.join(pub, "samples"))
     ? fs.readdirSync(path.join(pub, "samples")).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).length
     : 0;
@@ -40,7 +45,7 @@ export async function GET() {
     cohorte: hist ? { n: hist.resumen.n, incrementoMedia: hist.resumen.incremento.media, incrementoSd: hist.resumen.incremento.sd } : null,
     modelosOffline: {
       icaEnCache: esEntornoServerless() ? tamanoCacheIca() : sujetos.filter((s) => s.icaEnCache).length,
-      mediapipe: fs.existsSync(path.join(pub, "mediapipe", "face_landmarker.task")),
+      mediapipe: mediapipeOk,
       imagenesMuestra: muestras,
     },
     ia: { configurada: ia.origen === "entorno", origen: ia.origen, baseUrl: ia.proveedor, modelo: ia.modelo },

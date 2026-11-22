@@ -84,6 +84,17 @@ tests/                        Pruebas Vitest del DSP y del cargador tabular
 docs/                         algoritmos.md y guion-sustentacion.md
 ```
 
+### Modelo de visión local (MediaPipe)
+
+`public/mediapipe/` contiene los binarios que hacen funcionar la detección facial **sin conexión**:
+
+| Archivo | Procedencia |
+|---|---|
+| `wasm/vision_wasm_internal.js`, `wasm/vision_wasm_internal.wasm` | Runtime WASM de **`@mediapipe/tasks-vision` 1.2.3** (paquete npm `tasks-vision@1.2.3`, ruta `wasm/`). |
+| `face_landmarker.task` | Modelo **MediaPipe Face Landmarker, variante `float16/1`**, de `https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task`. |
+
+Se usa deliberadamente el runtime `vision_wasm_internal.*` (no el de `*_module_internal.*`), porque `FilesetResolver.forVisionTasks()` de tasks-vision 1.2.3 carga únicamente esa variante. Si los archivos locales faltan o fallan, `cargarLandmarker()` reintenta con el WASM del CDN de jsDelivr para `tasks-vision@1.2.3` junto con el mismo modelo `float16/1` de Google Storage; ambos intentos tienen un timeout de 20 s y terminan en un error claro en español. `/api/estado` comprueba la presencia de los tres archivos locales de forma best-effort.
+
 ### Modelo de datos (Prisma + SQLite)
 
 `Sesion` 1—N `EventoOcular`, 1—N `MetricaEspectral`, 1—1 `Resultado`, más `Configuracion` (calibración en JSON).

@@ -50,25 +50,75 @@ export function confianzaDesdeEar(ear: number, umbral: number): number {
 
 type Modo = "VIDEO" | "IMAGE";
 const cache: Partial<Record<Modo, Promise<FaceLandmarker>>> = {};
+const TIEMPO_ESPERA_MS = 20_000;
 
-/** Carga (una sola vez por modo) el Face Landmarker con archivos locales — funciona sin Internet. */
-export function cargarLandmarker(modo: Modo): Promise<FaceLandmarker> {
-  cache[modo] ??= (async () => {
-    const { FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
-    const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
-    return FaceLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: "/mediapipe/face_landmarker.task", delegate: "CPU" },
-      runningMode: modo,
-      numFaces: 1,
-      minFaceDetectionConfidence: 0.4,
-      minFacePresenceConfidence: 0.4,
-      minTrackingConfidence: 0.4,
-    });
-  })().catch((e) => {
-    delete cache[modo];
-    throw e;
+/** Cada intento empareja su fileset de WASM con el modelo que sabe resolver. */
+const INTENTOS = [
+  { fileset: "/mediapipe/wasm", modelo: "/mediapipe/face_landmarker.task" },
+  {
+    fileset: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm",
+    modelo: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+  },
+] as const;
+
+export class ErrorMediaPipe extends Error {
+  constructor() {
+    super(
+      "No se pudo cargar el modelo de detección facial (MediaPipe). Comprueba los archivos locales o la conexión e inténtalo de nuevo.",
+    );
+    this.name = "ErrorMediaPipe";
+  }
+}
+
+export function esErrorMediaPipe(e: unknown): e is ErrorMediaPipe {
+  return e instanceof ErrorMediaPipe || (e instanceof Error && e.name === "ErrorMediaPipe");
+}
+
+async function crearLandmarker(filesetBase: string, modelo: string, modo: Modo): Promise<FaceLandmarker> {
+  const { FaceLandmarker, FilesetResolver } = await import("@mediapipe/tasks-vision");
+  const fileset = await FilesetResolver.forVisionTasks(filesetBase);
+  return FaceLandmarker.createFromOptions(fileset, {
+    baseOptions: { modelAssetPath: modelo, delegate: "CPU" },
+    runningMode: modo,
+    numFaces: 1,
+    minFaceDetectionConfidence: 0.4,
+    minFacePresenceConfidence: 0.4,
+    minTrackingConfidence: 0.4,
   });
-  return cache[modo] as Promise<FaceLandmarker>;
+}
+
+function conTimeout<T>(promesa: Promise<T>, ms: number): Promise<T> {
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const limite = new Promise<never>((_resolver, rechazar) => {
+    temporizador = setTimeout(() => rechazar(new Error(`Tiempo de espera agotado tras ${ms} ms`)), ms);
+  });
+  return Promise.race([promesa, limite]).finally(() => {
+    if (temporizador !== undefined) clearTimeout(temporizador);
+  });
+}
+
+/** Carga una vez por modo: primero los archivos locales (offline) y, si fallan, CDN + modelo GCS. */
+export function cargarLandmarker(modo: Modo): Promise<FaceLandmarker> {
+  const enCurso = cache[modo];
+  if (enCurso) return enCurso;
+
+  const cadena = (async () => {
+    for (const intento of INTENTOS) {
+      try {
+        return await conTimeout(crearLandmarker(intento.fileset, intento.modelo, modo), TIEMPO_ESPERA_MS);
+      } catch {
+        // probar el siguiente intento
+      }
+    }
+    throw new ErrorMediaPipe();
+  })();
+
+  cache[modo] = cadena;
+  // Solo se limpia si la cadena completa falló (así el siguiente clic reintenta).
+  void cadena.catch(() => {
+    if (cache[modo] === cadena) delete cache[modo];
+  });
+  return cadena;
 }
 
 /** Dibuja el contorno de ambos ojos (y los 6 puntos del EAR) sobre el canvas. */

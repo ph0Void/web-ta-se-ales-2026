@@ -8,7 +8,7 @@ import type { EstadoOcular } from "@/lib/eeg/types";
 import { useDemoStore, type ModoVisual } from "@/lib/store/demo-store";
 import { detenerStream, iniciarStream, type ObservacionOcular } from "@/lib/sync/demo-client";
 import { FiltroAntiParpadeo } from "@/lib/vision/blink-filter";
-import { calcularEar, cargarLandmarker, confianzaDesdeEar, dibujarOjos, estadoDesdeEar } from "@/lib/vision/face-eyes";
+import { calcularEar, cargarLandmarker, confianzaDesdeEar, dibujarOjos, esErrorMediaPipe, estadoDesdeEar } from "@/lib/vision/face-eyes";
 import { cn } from "@/lib/utils";
 
 interface Live {
@@ -182,8 +182,15 @@ export function EntradaVisual({
       };
       rafRef.current = requestAnimationFrame(paso);
     } catch (e) {
-      const msg = (e as Error).message || "No se pudo iniciar la cámara";
-      setError(/denied|permission|NotAllowed/i.test(msg) ? "Permiso de cámara denegado. Usa «Subir imagen» o la barra espaciadora." : msg);
+      if (esErrorMediaPipe(e)) setError(e.message);
+      else {
+        const msg = (e as Error).message || "";
+        setError(
+          /denied|permission|NotAllowed/i.test(msg)
+            ? "Permiso de cámara denegado. Usa «Subir imagen» o la barra espaciadora."
+            : "No se pudo iniciar la cámara. Comprueba el dispositivo y vuelve a intentarlo.",
+        );
+      }
       detenerCamara(true);
     } finally {
       setCargando(false);
@@ -255,7 +262,11 @@ export function EntradaVisual({
         });
         if (esBlob) URL.revokeObjectURL(src);
       } catch (e) {
-        setError(`No se pudo analizar la imagen: ${(e as Error).message}`);
+        setError(
+          esErrorMediaPipe(e)
+            ? e.message
+            : "No se pudo analizar la imagen. Comprueba el archivo e inténtalo de nuevo.",
+        );
       } finally {
         setCargando(false);
       }
