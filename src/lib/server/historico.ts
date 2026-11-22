@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { historicoACsv, incrementoAlfaPct, resumirCohorte, type FilaHistorico, type ResumenCohorte } from "../eeg/cohorte";
 import { calcularLineaBase, DIR_REFERENCIA, invalidarLineasBase, listarSujetos } from "./eeg-service";
+import { escrituraPersistenteHabilitada } from "./runtime";
 
 export const RUTA_HISTORICO = path.join(DIR_REFERENCIA, "historico_berger.csv");
 
@@ -37,8 +38,14 @@ export function generarHistorico(opciones: OpcionesHistorico = {}): FilaHistoric
       log(`✖ ${id}: ${(e as Error).message}`);
     }
   }
-  fs.mkdirSync(DIR_REFERENCIA, { recursive: true });
-  fs.writeFileSync(RUTA_HISTORICO, historicoACsv(filas));
+  if (escrituraPersistenteHabilitada()) {
+    try {
+      fs.mkdirSync(DIR_REFERENCIA, { recursive: true });
+      fs.writeFileSync(RUTA_HISTORICO, historicoACsv(filas));
+    } catch {
+      /* FS solo lectura: el CSV versionado sigue disponible para GET */
+    }
+  }
   cacheHist = null;
   return filas;
 }

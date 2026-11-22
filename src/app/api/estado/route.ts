@@ -2,8 +2,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { resolverIa } from "@/lib/server/config";
 import { contarExperimentos } from "@/lib/server/experimentos";
-import { cargarRegistro, listarSujetos, SUJETOS_EMBEBIDOS } from "@/lib/server/eeg-service";
+import { cargarRegistro, listarSujetos, SUJETOS_EMBEBIDOS, tamanoCacheIca } from "@/lib/server/eeg-service";
 import { leerHistorico } from "@/lib/server/historico";
+import { esEntornoServerless } from "@/lib/server/runtime";
 import type { RespuestaEstado } from "@/types/api";
 
 export const runtime = "nodejs";
@@ -38,7 +39,7 @@ export async function GET() {
     physionet: { sujetos: sujetos.length, embebidos: SUJETOS_EMBEBIDOS.filter((s) => sujetos.some((x) => x.id === s)), muestraFs: fs0 },
     cohorte: hist ? { n: hist.resumen.n, incrementoMedia: hist.resumen.incremento.media, incrementoSd: hist.resumen.incremento.sd } : null,
     modelosOffline: {
-      icaEnCache: sujetos.filter((s) => s.icaEnCache).length,
+      icaEnCache: esEntornoServerless() ? tamanoCacheIca() : sujetos.filter((s) => s.icaEnCache).length,
       mediapipe: fs.existsSync(path.join(pub, "mediapipe", "face_landmarker.task")),
       imagenesMuestra: muestras,
     },

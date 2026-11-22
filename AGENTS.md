@@ -34,7 +34,7 @@
   - `src/lib/store/demo-store.ts`: estado en memoria (Zustand) de ventanas, nodos y simulación.
   - `src/lib/sync/demo-client.ts`: SSE en vivo, eventos oculares, animación y coordinación de la simulación.
 - **Flujo de verificación**: `npm run lint` → `npm run typecheck` → `npm run test` → `npm run build`. Si el build falla por falta de variables de entorno, usa `.env.example` como plantilla sin versionar secretos.
-- **Netlify**: despliegue SSR con `@netlify/plugin-nextjs` (ver `netlify.toml`). La demo funciona sin base de datos; Guardar/Historial requieren una BD persistente externa. La API key del LLM se configura como variable de entorno en Netlify, nunca en el repositorio.
+- **Netlify**: despliegue SSR con `@netlify/plugin-nextjs` (ver `netlify.toml`). La demo funciona sin base de datos; Guardar/Historial requieren una BD persistente externa. La API key del LLM se configura como variable de entorno en Netlify, nunca en el repositorio. En Functions el FS es de solo lectura: `src/lib/server/runtime.ts` detecta el entorno, la caché ICA es solo en memoria, `POST /api/historico` y la subida de archivos devuelven 503, y `EEG_CACHE_EN_DISCO` (scope Functions) fuerza el modo serverless con `false`.
 
 ## Upgrade manual de Next.js (sin `--agent`)
 

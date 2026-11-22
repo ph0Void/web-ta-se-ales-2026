@@ -1,5 +1,7 @@
+import { resumirCohorte } from "@/lib/eeg/cohorte";
 import { invalidarLineasBase } from "@/lib/server/eeg-service";
 import { generarHistorico, leerHistorico } from "@/lib/server/historico";
+import { esEntornoServerless } from "@/lib/server/runtime";
 import type { RespuestaHistorico } from "@/types/api";
 
 export const runtime = "nodejs";
@@ -14,11 +16,16 @@ export async function GET() {
 
 /** POST /api/historico — recalcula la línea base estadística con todos los sujetos locales. */
 export async function POST() {
+  if (esEntornoServerless()) {
+    return Response.json(
+      { error: "La regeneración de la cohorte no está disponible en este despliegue; use GET" },
+      { status: 503 },
+    );
+  }
   try {
     invalidarLineasBase();
-    generarHistorico();
-    const h = leerHistorico();
-    return Response.json(h);
+    const filas = generarHistorico();
+    return Response.json({ filas, resumen: resumirCohorte(filas) } satisfies RespuestaHistorico);
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 500 });
   }

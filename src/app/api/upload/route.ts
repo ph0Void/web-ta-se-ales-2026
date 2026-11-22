@@ -63,6 +63,7 @@ export async function POST(request: Request) {
     return Response.json(resultado);
   } catch (e) {
     const msg = e instanceof z.ZodError ? e.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") : (e as Error).message;
-    return Response.json({ error: msg }, { status: e instanceof z.ZodError ? 400 : 422 });
+    const estado = (e as { status?: unknown }).status === 503 ? 503 : e instanceof z.ZodError ? 400 : 422;
+    return Response.json({ error: msg }, { status: estado });
   }
 }

@@ -16,6 +16,7 @@ import { metricasOccipitales, procesarRegistroCompleto, type ConfigPipeline, typ
 import type { Espectrograma, RegistroNormalizado } from "../eeg/types";
 import { COLOR_ABIERTOS, COLOR_CERRADOS } from "../eeg/bands";
 import type { ResultadoAnalisis } from "../../types/api";
+import { escrituraPersistenteHabilitada } from "./runtime";
 
 export const DIR_DATOS = path.join(process.cwd(), "data");
 export const DIR_PHYSIONET = path.join(DIR_DATOS, "physionet");
@@ -62,7 +63,7 @@ export function listarSujetos(): InfoSujeto[] {
       r01: fs.existsSync(rutaEdf(id, "R01")),
       r02: fs.existsSync(rutaEdf(id, "R02")),
       embebido: SUJETOS_EMBEBIDOS.includes(id),
-      icaEnCache: fs.existsSync(path.join(DIR_CACHE, `ica_${id}.json`)),
+      icaEnCache: escrituraPersistenteHabilitada() ? fs.existsSync(path.join(DIR_CACHE, `ica_${id}.json`)) : false,
     }))
     .filter((s) => s.r01 && s.r02);
 }
@@ -112,10 +113,21 @@ export function obtenerModeloIca(sujeto: string, forzar = false): ModeloIca | nu
     filtrados[c] = unido;
   }
   const modelo = entrenarModeloIca(filtrados, r01.fs, `${sujeto} R01+R02`);
-  fs.mkdirSync(DIR_CACHE, { recursive: true });
-  fs.writeFileSync(ruta, JSON.stringify(modelo));
+  if (escrituraPersistenteHabilitada()) {
+    try {
+      fs.mkdirSync(DIR_CACHE, { recursive: true });
+      fs.writeFileSync(ruta, JSON.stringify(modelo));
+    } catch {
+      /* FS solo lectura: solo memoria */
+    }
+  }
   cache.ica.set(sujeto, modelo);
   return modelo;
+}
+
+/** Nº de modelos ICA en la caché en memoria de esta instancia (para /api/estado). */
+export function tamanoCacheIca(): number {
+  return cache.ica.size;
 }
 
 /** Potencias occipitales (µV²) de todo el registro de cada condición: línea base por sujeto. */

@@ -57,6 +57,13 @@ OPENAI_MODEL="gpt-4o-mini"
 
 El sitio se despliega con **SSR** mediante `@netlify/plugin-nextjs` (configurado en `netlify.toml`, Node 22). La demo (visión, EEG, gráficas y simulación del pipeline) funciona **sin base de datos**: los datos viven en memoria. **Guardar experimento** y **Historial** requieren una BD persistente externa; con SQLite local la persistencia falla de forma controlada (Guardar devuelve un error claro, `/api/health` responde `bd: "no-disponible"` y el resto de la app sigue funcionando). Configura la API key del LLM como variable de entorno en Netlify (**nunca** en el repositorio).
 
+**Sistema de archivos de Functions (solo lectura, `/var/task`):** el código detecta el entorno serverless de forma automática (Netlify, Vercel, AWS Lambda) y desactiva toda escritura en disco:
+
+- **ICA**: los modelos se calculan y se guardan solo en la caché en memoria de cada instancia (se recalculan una vez por instancia fría). Nunca se intenta `mkdir`/`write` en `data/cache/`. `/api/estado` informa del número de modelos en memoria, no de archivos en disco.
+- **Historial**: `GET /api/historico` sigue leyendo el CSV versionado `data/referencia/historico_berger.csv`; `POST /api/historico` responde **503** con un mensaje indicando que use GET (no se puede regenerar el CSV en un FS de solo lectura).
+- **Subida de archivos**: `POST /api/upload` (multipart) responde **503** en este despliegue. No se usa una caché en memoria porque las peticiones pueden caer en instancias Lambda distintas. El análisis de señales ya cargadas y las imágenes de muestra de `public/samples/` siguen funcionando.
+- **Override `EEG_CACHE_EN_DISCO`**: variable de entorno opcional con alcance **Functions** en Netlify (Site configuration → Environment variables → *Scope: Functions*; **no** en `netlify.toml`). `EEG_CACHE_EN_DISCO=false` fuerza el modo serverless (caché solo en memoria); `EEG_CACHE_EN_DISCO=true` fuerza escritura en disco, útil solo en entornos con FS persistente. Por defecto se detecta la plataforma automáticamente.
+
 ## 3. Estructura
 
 ```

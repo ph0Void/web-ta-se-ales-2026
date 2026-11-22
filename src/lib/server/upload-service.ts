@@ -13,15 +13,31 @@ import { calcularEspectrograma } from "../eeg/spectrogram";
 import { construirSenales, detectarColumnas, estimarFs, leerTabular, tipoDesdeNombre, columnaNumerica, type EscalaSenal } from "../io/tabular-loader";
 import type { InspeccionArchivo, ResultadoAnalisis } from "../../types/api";
 import { DIR_UPLOADS } from "./eeg-service";
+import { esEntornoServerless } from "./runtime";
 
 export const TAMANO_MAX = 80 * 1024 * 1024;
 const PALETA = ["#0EA5E9", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899", "#EF4444", "#14B8A6", "#6366F1"];
 
+/** Error tipado para que la ruta API distinga la indisponibilidad (503) de un fallo de validación. */
+export class ErrorSubidaNoDisponible extends Error {
+  readonly status = 503;
+
+  constructor() {
+    super("La subida de archivos no está disponible en este despliegue");
+    this.name = "ErrorSubidaNoDisponible";
+  }
+}
+
 export function guardarArchivo(nombre: string, bytes: Uint8Array): string {
-  fs.mkdirSync(DIR_UPLOADS, { recursive: true });
+  if (esEntornoServerless()) throw new ErrorSubidaNoDisponible();
   const id = crypto.randomBytes(6).toString("hex");
   const seguro = nombre.replace(/[^\w.\-]+/g, "_").slice(-80);
-  fs.writeFileSync(path.join(DIR_UPLOADS, `${id}__${seguro}`), bytes);
+  try {
+    fs.mkdirSync(DIR_UPLOADS, { recursive: true });
+    fs.writeFileSync(path.join(DIR_UPLOADS, `${id}__${seguro}`), bytes);
+  } catch {
+    throw new ErrorSubidaNoDisponible();
+  }
   return id;
 }
 
