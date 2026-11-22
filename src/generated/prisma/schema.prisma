@@ -1,0 +1,77 @@
+// Prisma + SQLite — Base de datos local de Berger Lab
+// Genera el cliente en src/generated/prisma para que quede versionado con el proyecto.
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/berger.db"
+}
+
+/// Sesión experimental guardada explícitamente con «💾 Guardar experimento».
+model Sesion {
+  id              Int                @id @default(autoincrement())
+  fechaInicio     DateTime           @default(now())
+  fechaFin        DateTime?
+  sujeto          String
+  modoEntrada     String
+  notchHz         Int
+  pasabandaMin    Float
+  pasabandaMax    Float
+  umbralConfianza Float
+  retardoMs       Int
+  nombre          String
+  notas           String?
+  guardada        Boolean            @default(true)
+  eventos         EventoOcular[]
+  metricas        MetricaEspectral[]
+  resultado       Resultado?
+}
+
+/// Cambios de estado ocular confirmados (cámara, imagen o teclado).
+model EventoOcular {
+  id          Int    @id @default(autoincrement())
+  sesionId    Int
+  sesion      Sesion @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+  marcaTiempo Float
+  estado      String
+  confianza   Float?
+  earValor    Float?
+
+  @@index([sesionId])
+}
+
+/// Potencias por banda de cada ventana procesada.
+model MetricaEspectral {
+  id            Int    @id @default(autoincrement())
+  sesionId      Int
+  sesion        Sesion @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+  marcaTiempo   Float
+  estado        String
+  delta         Float
+  theta         Float
+  alfa          Float
+  beta          Float
+  gamma         Float
+  razonAlfaBeta Float
+
+  @@index([sesionId])
+}
+
+/// Veredicto e interpretación IA (1:1 con la sesión).
+model Resultado {
+  sesionId          Int     @id
+  sesion            Sesion  @relation(fields: [sesionId], references: [id], onDelete: Cascade)
+  incrementoAlfaPct Float?
+  similitudCsvPct   Float?
+  veredicto         String?
+  interpretacionIa  String?
+}
+
+/// Calibración en vivo (DSP y visión) persistida en JSON.
+model Configuracion {
+  clave String @id
+  valor String
+}

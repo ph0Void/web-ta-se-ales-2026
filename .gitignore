@@ -1,0 +1,31 @@
+# Dependencias y artefactos de build
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Variables de entorno: nunca versionar secretos (.env.example sí se versiona)
+.env
+.env.*
+!.env.example
+
+# Base de datos y caché generada en tiempo de ejecución
+data/berger.db
+data/berger.db-journal
+data/uploads/
+data/cache/
+
+# Prisma (el cliente generado se versiona, los binarios temporales no)
+prisma/*.db
+prisma/*.db-journal
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*
