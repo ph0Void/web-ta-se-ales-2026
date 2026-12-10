@@ -75,13 +75,6 @@ const LIBRERIAS = [
 
 const HERRAMIENTAS = [
   {
-    n: "TypeScript",
-    v: "5.9",
-    c: "#3178C6",
-    para: "Tipado estricto de todo el código (motor DSP, API e interfaz); se verifica con npm run typecheck.",
-  },
-
-  {
     n: "Netlify",
     v: "plugin 5.16",
     c: "#00C7B7",
@@ -103,7 +96,7 @@ const TECNOLOGIAS = [
     para: "Tipado estricto de todo el código (motor DSP, API e interfaz); se verifica con npm run typecheck.",
   },
   {
-    n: "SQLite  ",
+    n: "SQLite",
     v: "local",
     c: "#64748B",
     para: "Base de datos de experimentos guardados; en Netlify el FS es de solo lectura y la persistencia requiere BD externa.",
@@ -168,7 +161,7 @@ const APLICACIONES = [
       },
       {
         t: "Marcadores específicos",
-        d: "Husos del sueño (sleep spindles) y complejos K en banda sigma (12–14 Hz).",
+        d: "Husos del sueño (sleep spindles, 12–14 Hz) y complejos K de onda lenta.",
       },
     ],
   },
