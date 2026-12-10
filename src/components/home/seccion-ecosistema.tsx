@@ -6,15 +6,16 @@ import {
   BedDouble,
   Brain,
   BrainCircuit,
+  Dumbbell,
   Gauge,
   Hand,
   Headphones,
   Heart,
-  HeartPulse,
   MessagesSquare,
-  Microscope,
+  Monitor,
   Moon,
   Smartphone,
+  Sparkles,
   Target,
 } from "lucide-react";
 import Link from "next/link";
@@ -132,7 +133,7 @@ const APLICACIONES = [
     n: "Diagnóstico clínico neurológico",
     c: "#0EA5E9",
     img: "/aplication/1-doagnostico-clinico.png",
-    iconos: [Activity, Brain, Microscope],
+    iconos: [Activity, Brain, Monitor],
     imgAlt:
       "Paciente con gorro de electrodos junto a un equipo de monitoreo EEG clínico",
     conceptos: [
@@ -175,7 +176,7 @@ const APLICACIONES = [
     n: "Interfaces cerebro-computadora (BCI)",
     c: "#10B981",
     img: "/aplication/3-interfaces-cerebro-computadora.png",
-    iconos: [MessagesSquare, Hand, HeartPulse],
+    iconos: [MessagesSquare, Hand, Dumbbell],
     imgAlt:
       "Persona con electrodos controlando una computadora mediante una BCI",
     conceptos: [
@@ -315,6 +316,12 @@ export function SeccionEcosistema() {
       />
 
       <GrupoStack
+        titulo="Herramientas de desarrollo y despliegue"
+        sub="Compilación, calidad, pruebas y publicación"
+        items={HERRAMIENTAS}
+      />
+
+      <GrupoStack
         titulo="Tecnologías, datos y plataforma"
         sub="Persistencia, fuente de datos, visión y APIs del navegador"
         items={TECNOLOGIAS}
@@ -332,17 +339,15 @@ export function SeccionEcosistema() {
                 idx < 2 ? "lg:col-span-3" : "lg:col-span-2"
               }`}
             >
-              <h3 className="bg-gradient-to-r from-[#17556E] to-[#1E6A87] px-4 py-2.5 text-[13px] font-extrabold uppercase tracking-wide text-white">
+              <h4 className="bg-linear-to-r from-[#17556E] to-[#1E6A87] px-4 py-2.5 text-[13px] font-extrabold uppercase tracking-wide text-white">
                 {idx + 1}. {a.n}
-              </h3>
-              <div className="flex flex-1">
-                <div className="flex w-[34%] shrink-0 items-start justify-center bg-white p-2 sm:w-[38%]">
+              </h4>
+              <div className="flex flex-1 flex-col sm:flex-row">
+                <div className="flex h-44 w-full shrink-0 items-start justify-center bg-white p-2 sm:h-auto sm:w-[38%]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- ilustración local pequeña, sin optimizar. */}
                   <img
                     src={a.img}
                     alt={a.imgAlt}
-                    width={290}
-                    height={220}
                     loading="lazy"
                     decoding="async"
                     className="h-full max-h-64 w-full object-contain"
@@ -350,12 +355,14 @@ export function SeccionEcosistema() {
                 </div>
                 <ul className="flex-1 space-y-3 p-3.5">
                   {a.conceptos.map((c, ci) => {
-                    const Icono = a.iconos[ci];
+                    const Icono = a.iconos[ci] ?? Sparkles;
                     return (
                       <li key={c.t} className="flex gap-2.5">
                         <span
                           className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-white"
-                          style={{ background: a.c }}
+                          style={{
+                            background: `color-mix(in srgb, ${a.c} 72%, black)`,
+                          }}
                         >
                           <Icono size={14} />
                         </span>
@@ -375,7 +382,7 @@ export function SeccionEcosistema() {
             </article>
           ))}
         </div>
-        <p className="mt-3 rounded-xl bg-gradient-to-r from-[#17556E] to-[#1E6A87] px-4 py-3 text-center text-sm italic leading-relaxed text-white">
+        <p className="mt-3 rounded-xl bg-linear-to-r from-[#17556E] to-[#1E6A87] px-4 py-3 text-center text-sm italic leading-relaxed text-white">
           «Las señales EEG constituyen la ventana no invasiva más ágil al
           cerebro humano, uniendo fisiología clásica con procesamiento digital
           de señales e inteligencia artificial.»
