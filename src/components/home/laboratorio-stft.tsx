@@ -7,7 +7,12 @@ import { PlotlyChart } from "@/components/charts/plotly-chart";
 import { GraficaEspectro } from "@/components/charts/spectrum-chart";
 import { GraficaEspectrograma } from "@/components/charts/spectrogram-chart";
 import { GraficaTiempo } from "@/components/charts/time-chart";
-import { Insignia, Metrica, Tarjeta, TituloTarjeta } from "@/components/ui/card";
+import {
+  Insignia,
+  Metrica,
+  Tarjeta,
+  TituloTarjeta,
+} from "@/components/ui/card";
 import { Deslizador } from "@/components/ui/controls";
 import { BANDAS } from "@/lib/eeg/bands";
 import { potenciaPorBandas, welch } from "@/lib/eeg/spectral";
@@ -17,10 +22,34 @@ import { senalTresEstadosChirp } from "@/lib/eeg/synth";
 const FS = 128;
 const OPCIONES_NFFT = [32, 64, 128, 256, 512, 1024];
 const ESTADOS = [
-  { n: "Ojos cerrados (α)", t0: 0, t1: 6, c: "rgba(245,158,11,0.16)", col: "#F59E0B" },
-  { n: "Tarea activa (β)", t0: 6, t1: 11, c: "rgba(6,182,212,0.14)", col: "#06B6D4" },
-  { n: "Somnolencia (θ/δ)", t0: 11, t1: 15, c: "rgba(139,92,246,0.16)", col: "#8B5CF6" },
-  { n: "Chirp 5→40 Hz", t0: 15, t1: 18, c: "rgba(236,72,153,0.14)", col: "#EC4899" },
+  {
+    n: "Ojos cerrados (α)",
+    t0: 0,
+    t1: 6,
+    c: "rgba(245,158,11,0.16)",
+    col: "#F59E0B",
+  },
+  {
+    n: "Tarea activa (β)",
+    t0: 6,
+    t1: 11,
+    c: "rgba(6,182,212,0.14)",
+    col: "#06B6D4",
+  },
+  {
+    n: "Somnolencia (θ/δ)",
+    t0: 11,
+    t1: 15,
+    c: "rgba(139,92,246,0.16)",
+    col: "#8B5CF6",
+  },
+  {
+    n: "Chirp 5→40 Hz",
+    t0: 15,
+    t1: 18,
+    c: "rgba(236,72,153,0.14)",
+    col: "#EC4899",
+  },
 ];
 
 /** Laboratorio de espectrograma STFT (señal de 18 s con 3 estados + chirp) y PSD global de Welch. */
@@ -31,8 +60,15 @@ export function LaboratorioStft() {
   const nfft = OPCIONES_NFFT[idxNfft];
 
   const x = useMemo(() => senalTresEstadosChirp(FS), []);
-  const t = useMemo(() => Array.from({ length: x.length }, (_, i) => i / FS), [x]);
-  const esp = useMemo(() => calcularEspectrograma(x, FS, { nfft, solape: solape / 100, fmax: 50 }), [x, nfft, solape]);
+  const t = useMemo(
+    () => Array.from({ length: x.length }, (_, i) => i / FS),
+    [x],
+  );
+  const esp = useMemo(
+    () =>
+      calcularEspectrograma(x, FS, { nfft, solape: solape / 100, fmax: 50 }),
+    [x, nfft, solape],
+  );
   const df = FS / nfft;
   const dt = nfft / FS;
 
@@ -45,7 +81,9 @@ export function LaboratorioStft() {
   const relativas = useMemo(
     () =>
       ESTADOS.slice(0, 3).map((e) => {
-        const seg = Array.from(x.subarray(Math.floor(e.t0 * FS), Math.floor(e.t1 * FS)));
+        const seg = Array.from(
+          x.subarray(Math.floor(e.t0 * FS), Math.floor(e.t1 * FS)),
+        );
         const w = welch(seg, FS, { nperseg: Math.min(256, seg.length) });
         return { ...e, rel: potenciaPorBandas(w.frecuencias, w.psd).relativa };
       }),
@@ -82,9 +120,12 @@ export function LaboratorioStft() {
               <FlaskConical size={17} />
             </span>
             <div>
-              <h3 className="text-sm font-bold tracking-tight">Laboratorio interactivo de espectrograma STFT</h3>
+              <h3 className="text-sm font-bold tracking-tight">
+                Laboratorio interactivo de espectrograma STFT
+              </h3>
               <p className="text-[11px] text-muted">
-                Señal sintética de 18 s: ojos cerrados (α) → tarea activa (β) → somnolencia (θ/δ) → chirp lineal
+                Señal sintética de 18 s: ojos cerrados (α) → tarea activa (β) →
+                somnolencia (θ/δ) → chirp lineal
               </p>
             </div>
           </div>
@@ -114,8 +155,20 @@ export function LaboratorioStft() {
               color="#0EA5E9"
             />
             <div className="grid grid-cols-2 gap-2">
-              <Metrica etiqueta="Resolución Δf" valor={df.toFixed(2)} unidad="Hz" sub="= fs / NFFT" color="#8B5CF6" />
-              <Metrica etiqueta="Resolución Δt" valor={dt.toFixed(2)} unidad="s" sub="= NFFT / fs" color="#F59E0B" />
+              <Metrica
+                etiqueta="Resolución Δf"
+                valor={df.toFixed(2)}
+                unidad="Hz"
+                sub="= fs / NFFT"
+                color="#8B5CF6"
+              />
+              <Metrica
+                etiqueta="Resolución Δt"
+                valor={dt.toFixed(2)}
+                unidad="s"
+                sub="= NFFT / fs"
+                color="#F59E0B"
+              />
             </div>
             <Metrica
               etiqueta="Δf · Δt (incertidumbre de Gabor)"
@@ -124,12 +177,18 @@ export function LaboratorioStft() {
               color="#10B981"
             />
             <p className="text-xs leading-relaxed text-muted">
-              Ventana larga → líneas finas en frecuencia pero transiciones borrosas en el tiempo. Ventana corta → buena localización temporal pero bandas anchas. Los wavelets de Morlet adaptan la ventana a cada frecuencia.
+              Ventana larga → líneas finas en frecuencia pero transiciones
+              borrosas en el tiempo. Ventana corta → buena localización temporal
+              pero bandas anchas. Los wavelets de Morlet adaptan la ventana a
+              cada frecuencia.
             </p>
             <div className="space-y-1.5 pt-1">
               {ESTADOS.map((e) => (
                 <p key={e.n} className="flex items-center gap-2 text-xs">
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: e.col }} />
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ background: e.col }}
+                  />
                   <span className="num font-medium">
                     {e.t0}–{e.t1} s
                   </span>
@@ -145,7 +204,15 @@ export function LaboratorioStft() {
               sincGrupo="stft"
               regiones={regiones}
               layoutExtra={{ xaxis: { range: [0, 18], hoverformat: ".2f" } }}
-              series={[{ nombre: "Señal multi-estado (18 s)", color: "#0EA5E9", x: t, y: x, ancho: 1.1 }]}
+              series={[
+                {
+                  nombre: "Señal multi-estado (18 s)",
+                  color: "#0EA5E9",
+                  x: t,
+                  y: x,
+                  ancho: 1.1,
+                },
+              ]}
               nombreArchivo="stft-senal"
               iaTitulo="Señal no estacionaria de 18 s (α → β → θ/δ → chirp)"
               iaSubtitulo="0–6 s ojos cerrados (10 Hz), 6–11 s tarea (15/20 Hz), 11–15 s somnolencia (2/6 Hz), 15–18 s chirp 5→40 Hz"
@@ -194,8 +261,9 @@ export function LaboratorioStft() {
             iaSubtitulo="Integra los 18 s completos: muestra todos los picos pero pierde el instante en que ocurrieron"
           />
           <p className="num mt-1.5 text-xs text-muted">
-            Resolución real Δf = fs/nperseg = {(FS / Math.min(nperseg, x.length)).toFixed(2)} Hz · segmentos promediados:{" "}
-            {psdGlobal.nSegmentos}
+            Resolución real Δf = fs/nperseg ={" "}
+            {(FS / Math.min(nperseg, x.length)).toFixed(2)} Hz · segmentos
+            promediados: {psdGlobal.nSegmentos}
           </p>
         </Tarjeta>
 
@@ -247,7 +315,7 @@ export function LaboratorioStft() {
         </Tarjeta>
       </div>
 
-      <Tarjeta className="p-4 sm:p-5">
+      {/* <Tarjeta className="p-4 sm:p-5">
         <TituloTarjeta sub="Sin fragmentos de código: qué hace cada librería y cómo se refleja en Berger Lab">
           Cómo se compara con las librerías estándar
         </TituloTarjeta>
@@ -276,7 +344,7 @@ export function LaboratorioStft() {
             </p>
           </div>
         </div>
-      </Tarjeta>
+      </Tarjeta> */}
     </div>
   );
 }

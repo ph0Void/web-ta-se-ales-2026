@@ -1,5 +1,22 @@
 "use client";
 
+import {
+  Activity,
+  AudioWaveform,
+  BedDouble,
+  Brain,
+  BrainCircuit,
+  Gauge,
+  Hand,
+  Headphones,
+  Heart,
+  HeartPulse,
+  MessagesSquare,
+  Microscope,
+  Moon,
+  Smartphone,
+  Target,
+} from "lucide-react";
 import Link from "next/link";
 import { Boton } from "@/components/ui/button";
 import {
@@ -16,47 +33,19 @@ import {
  */
 const LIBRERIAS = [
   {
-    n: "Next.js",
-    v: "16.4.6",
-    c: "#0EA5E9",
-    para: "Framework de la aplicación: App Router, renderizado en servidor (SSR) y rutas API (/api/*).",
-  },
-  {
     n: "React",
     v: "19.2.6",
     c: "#38BDF8",
     para: "Biblioteca de componentes de todas las vistas: Inicio, Datos, Demo, Historial y Ajustes.",
   },
-  {
-    n: "Zustand",
-    v: "5.1",
-    c: "#F59E0B",
-    para: "Estado global en memoria de la demo, la configuración y la interfaz (stores en src/lib/store).",
-  },
-  {
-    n: "Framer Motion",
-    v: "14",
-    c: "#EC4899",
-    para: "Animaciones e interacciones: conducción de volumen, cadena de adquisición, línea de tiempo y transiciones del Modo Presentación.",
-  },
-  {
-    n: "React Flow (@xyflow/react)",
-    v: "13",
-    c: "#8B5CF6",
-    para: "Diagrama de 8 nodos del pipeline de la Demo con tooltips y simulación guiada.",
-  },
+
   {
     n: "MediaPipe Tasks Vision",
     v: "1.2.3",
     c: "#10B981",
     para: "Face Landmarker para detectar ojos y calcular el EAR en vivo, con modelo y WASM locales (offline).",
   },
-  {
-    n: "Prisma Client",
-    v: "6.16",
-    c: "#64748B",
-    para: "Persistencia de experimentos en SQLite: sesiones, eventos oculares, métricas espectrales y configuración.",
-  },
+
   {
     n: "Plotly.js (cartesian)",
     v: "4.3",
@@ -81,12 +70,6 @@ const LIBRERIAS = [
     c: "#6366F1",
     para: "Validación de esquemas en las rutas API y de la configuración de la aplicación.",
   },
-  {
-    n: "Utilidades de interfaz",
-    v: "varias",
-    c: "#94A3B8",
-    para: "Lucide (iconos), next-themes (tema claro/oscuro), clsx + tailwind-merge (clases cn) y fuentes locales Inter / JetBrains Mono (@fontsource).",
-  },
 ];
 
 const HERRAMIENTAS = [
@@ -96,36 +79,7 @@ const HERRAMIENTAS = [
     c: "#3178C6",
     para: "Tipado estricto de todo el código (motor DSP, API e interfaz); se verifica con npm run typecheck.",
   },
-  {
-    n: "Tailwind CSS",
-    v: "4.1",
-    c: "#06B6D4",
-    para: "Estilos de toda la interfaz, compilados con PostCSS (@tailwindcss/postcss).",
-  },
-  {
-    n: "ESLint",
-    v: "9.39",
-    c: "#8B5CF6",
-    para: "Análisis estático con eslint-config-next (npm run lint).",
-  },
-  {
-    n: "Vitest",
-    v: "5.1",
-    c: "#22C55E",
-    para: "Pruebas unitarias del motor DSP y del cargador tabular (npm run test).",
-  },
-  {
-    n: "tsx",
-    v: "4.23",
-    c: "#EAB308",
-    para: "Ejecuta los scripts offline de datos: descarga PhysioNet, precalculo ICA e histórico de cohorte.",
-  },
-  {
-    n: "Prisma CLI",
-    v: "6.16",
-    c: "#64748B",
-    para: "Genera el cliente y mantiene el esquema SQLite (prisma db push / generate).",
-  },
+
   {
     n: "Netlify",
     v: "plugin 5.16",
@@ -142,7 +96,13 @@ const HERRAMIENTAS = [
 
 const TECNOLOGIAS = [
   {
-    n: "SQLite (vía Prisma)",
+    n: "TypeScript",
+    v: "5.9",
+    c: "#3178C6",
+    para: "Tipado estricto de todo el código (motor DSP, API e interfaz); se verifica con npm run typecheck.",
+  },
+  {
+    n: "SQLite  ",
     v: "local",
     c: "#64748B",
     para: "Base de datos de experimentos guardados; en Netlify el FS es de solo lectura y la persistencia requiere BD externa.",
@@ -165,17 +125,116 @@ const TECNOLOGIAS = [
     c: "#8B5CF6",
     para: "Organización y metadatos de los datos (sujeto, canal, frecuencia de muestreo y condición).",
   },
+];
+
+const APLICACIONES = [
   {
-    n: "APIs del navegador",
-    v: "web",
-    c: "#38BDF8",
-    para: "Cámara en vivo (getUserMedia), SSE para la demo en streaming y pantalla completa en Modo Presentación.",
+    n: "Diagnóstico clínico neurológico",
+    c: "#0EA5E9",
+    img: "/aplication/1-doagnostico-clinico.png",
+    iconos: [Activity, Brain, Microscope],
+    imgAlt:
+      "Paciente con gorro de electrodos junto a un equipo de monitoreo EEG clínico",
+    conceptos: [
+      {
+        t: "Epilepsia y crisis",
+        d: "Detección de espigas y ondas paroxísticas; localización de focos.",
+      },
+      {
+        t: "Trastornos cerebrales",
+        d: "Evaluación de encefalopatías, tumores, traumatismos craneoencefálicos (TCE) y muerte cerebral.",
+      },
+      {
+        t: "Monitoreo intraoperatorio",
+        d: "Vigilancia de la actividad cortical durante cirugías de alto riesgo.",
+      },
+    ],
   },
   {
-    n: "SVG interactivos propios",
-    v: "en línea",
+    n: "Medicina y estudios del sueño",
+    c: "#8B5CF6",
+    img: "/aplication/2-medicina-estudio.png",
+    iconos: [Moon, BedDouble, AudioWaveform],
+    imgAlt: "Persona durmiendo monitorizada con polisomnografía",
+    conceptos: [
+      {
+        t: "Arquitectura del sueño",
+        d: "Estadificación de fases (NREM N1, N2, N3 y REM).",
+      },
+      {
+        t: "Trastornos del sueño",
+        d: "Diagnóstico de apnea, insomnio y narcolepsia.",
+      },
+      {
+        t: "Marcadores específicos",
+        d: "Husos del sueño (sleep spindles) y complejos K en banda sigma (12–14 Hz).",
+      },
+    ],
+  },
+  {
+    n: "Interfaces cerebro-computadora (BCI)",
+    c: "#10B981",
+    img: "/aplication/3-interfaces-cerebro-computadora.png",
+    iconos: [MessagesSquare, Hand, HeartPulse],
+    imgAlt:
+      "Persona con electrodos controlando una computadora mediante una BCI",
+    conceptos: [
+      {
+        t: "Comunicación asistida",
+        d: "Deletreadores virtuales basados en potenciales evocados P300.",
+      },
+      {
+        t: "Control motor",
+        d: "Neuroprótesis, sillas de ruedas y exoesqueletos mediante imaginería motora (ritmos mu/beta).",
+      },
+      {
+        t: "Rehabilitación",
+        d: "Estimulación neuroplástica tras accidentes cerebrovasculares (ACV).",
+      },
+    ],
+  },
+  {
+    n: "Neurofeedback y neuroterapia",
+    c: "#EC4899",
+    img: "/aplication/4-neurofeedback-neuroterapia.png",
+    iconos: [Gauge, Heart, Target],
+    imgAlt:
+      "Persona con audífonos practicando neurofeedback frente a una computadora",
+    conceptos: [
+      {
+        t: "Entrenamiento autorregulado",
+        d: "Visualización en tiempo real de bandas de frecuencia (alfa, beta, theta).",
+      },
+      {
+        t: "Aplicaciones terapéuticas",
+        d: "Tratamiento complementario para TDAH, ansiedad y manejo del estrés.",
+      },
+      {
+        t: "Optimización cognitiva",
+        d: "Mejora de la concentración y la relajación mediante inducción del ritmo alfa.",
+      },
+    ],
+  },
+  {
+    n: "Dispositivos portátiles e IA",
     c: "#F59E0B",
-    para: "Diagramas animados incrustados (cadena de adquisición, conducción de volumen) generados en el repo.",
+    img: "/aplication/5-dispositivo-portatiles.png",
+    iconos: [Headphones, BrainCircuit, Smartphone],
+    imgAlt: "Diadema EEG portátil conectada a un teléfono con red neuronal",
+    conceptos: [
+      {
+        t: "EEG portátil (wearables)",
+        d: "Diademas ultraligeras y sensores de oído para monitoreo ambulatorio continuo.",
+      },
+      {
+        t: "Algoritmos de IA y Machine Learning",
+        d: "Clasificación de estados y filtrado de artefactos con redes neuronales (CNN, RNN).",
+      },
+      {
+        t: "Neurotecnología ubicua",
+        d: "Monitoreo de fatiga en conductores, bienestar mental y estudios de campo fuera del laboratorio.",
+      },
+    ],
   },
 ];
 
@@ -217,7 +276,10 @@ function GrupoStack({
             className="rounded-xl border border-line bg-soft/50 p-3.5"
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="text-sm font-bold leading-tight" style={{ color: h.c }}>
+              <p
+                className="text-sm font-bold leading-tight"
+                style={{ color: h.c }}
+              >
                 {h.n}
               </p>
               <span
@@ -227,7 +289,9 @@ function GrupoStack({
                 {h.v}
               </span>
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">{h.para}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              {h.para}
+            </p>
           </div>
         ))}
       </div>
@@ -251,16 +315,72 @@ export function SeccionEcosistema() {
       />
 
       <GrupoStack
-        titulo="Herramientas de desarrollo y despliegue"
-        sub="Compilación, calidad, pruebas y publicación"
-        items={HERRAMIENTAS}
-      />
-
-      <GrupoStack
         titulo="Tecnologías, datos y plataforma"
         sub="Persistencia, fuente de datos, visión y APIs del navegador"
         items={TECNOLOGIAS}
       />
+
+      <Tarjeta className="p-4 sm:p-5">
+        <TituloTarjeta sub="Campos de aplicación de las señales EEG">
+          Aplicaciones clínicas y tecnológicas
+        </TituloTarjeta>
+        <div className="grid gap-3 lg:grid-cols-6">
+          {APLICACIONES.map((a, idx) => (
+            <article
+              key={a.n}
+              className={`flex flex-col overflow-hidden rounded-xl border border-line bg-card ${
+                idx < 2 ? "lg:col-span-3" : "lg:col-span-2"
+              }`}
+            >
+              <h3 className="bg-gradient-to-r from-[#17556E] to-[#1E6A87] px-4 py-2.5 text-[13px] font-extrabold uppercase tracking-wide text-white">
+                {idx + 1}. {a.n}
+              </h3>
+              <div className="flex flex-1">
+                <div className="flex w-[34%] shrink-0 items-start justify-center bg-white p-2 sm:w-[38%]">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- ilustración local pequeña, sin optimizar. */}
+                  <img
+                    src={a.img}
+                    alt={a.imgAlt}
+                    width={290}
+                    height={220}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full max-h-64 w-full object-contain"
+                  />
+                </div>
+                <ul className="flex-1 space-y-3 p-3.5">
+                  {a.conceptos.map((c, ci) => {
+                    const Icono = a.iconos[ci];
+                    return (
+                      <li key={c.t} className="flex gap-2.5">
+                        <span
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-white"
+                          style={{ background: a.c }}
+                        >
+                          <Icono size={14} />
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold leading-tight">
+                            {c.t}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                            {c.d}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+        <p className="mt-3 rounded-xl bg-gradient-to-r from-[#17556E] to-[#1E6A87] px-4 py-3 text-center text-sm italic leading-relaxed text-white">
+          «Las señales EEG constituyen la ventana no invasiva más ágil al
+          cerebro humano, uniendo fisiología clásica con procesamiento digital
+          de señales e inteligencia artificial.»
+        </p>
+      </Tarjeta>
 
       <Tarjeta className="p-4 sm:p-5">
         <TituloTarjeta sub="Referencias citadas a lo largo de la exposición (Secciones 01–06)">
