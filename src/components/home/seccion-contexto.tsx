@@ -528,6 +528,10 @@ const HITOS = [
     titulo: "Richard Caton",
     desc: "Registra corrientes eléctricas en la corteza expuesta de conejos y monos con un galvanómetro.",
     relevancia: "Primera evidencia de actividad eléctrica cerebral espontánea.",
+    img: "/history/1875.png",
+    imgAlt:
+      "Ilustración: galvanómetro registrando la actividad eléctrica de la corteza de un animal",
+    conceptos: ["Actividad en animales", "Galvanómetro", "Corteza expuesta"],
   },
   {
     anio: "1924",
@@ -536,6 +540,14 @@ const HITOS = [
     desc: "El psiquiatra alemán registró por primera vez la actividad eléctrica del cerebro humano con electrodos en el cuero cabelludo (paciente con defecto craneal).",
     relevancia:
       "Nace la electroencefalografía; en 1929 publica el ritmo alfa («onda de Berger») y su bloqueo al abrir los ojos: nuestro experimento.",
+    img: "/history/1924.png",
+    imgAlt:
+      "Ilustración: primer registro de EEG humano y ritmo alfa de Hans Berger",
+    conceptos: [
+      "Primer EEG humano",
+      "Ritmo alfa 8–12 Hz",
+      "Bloqueo al abrir los ojos",
+    ],
   },
   {
     anio: "1935",
@@ -544,6 +556,10 @@ const HITOS = [
     desc: "Describen el patrón punta-onda de 3 Hz en las crisis de ausencia (petit mal).",
     relevancia:
       "El EEG se convierte en herramienta diagnóstica de la epilepsia.",
+    img: "/history/1935.png",
+    imgAlt:
+      "Ilustración: registro EEG clínico y patrones de epilepsia tipo punta-onda",
+    conceptos: ["EEG clínico", "Punta-onda ~3 Hz", "Patrones de epilepsia"],
   },
   {
     anio: "1958",
@@ -552,6 +568,10 @@ const HITOS = [
     desc: "La IFSCN adopta el sistema internacional de colocación de electrodos basado en distancias proporcionales.",
     relevancia:
       "Estandariza la posición de los electrodos y hace comparable el EEG entre laboratorios.",
+    img: "/history/1958.png",
+    imgAlt:
+      "Ilustración: colocación de electrodos del sistema internacional 10-20",
+    conceptos: ["Sistema 10-20", "Fp · F · C · P · O", "Nasion–Inion"],
   },
   {
     anio: "1968",
@@ -560,6 +580,11 @@ const HITOS = [
     desc: "Manual de estadificación del sueño basado en EEG, EOG y EMG.",
     relevancia:
       "Base de la polisomnografía moderna (actualizada por la AASM en 2007).",
+    // El archivo de esta ilustración se llama 1969.png en public/history.
+    img: "/history/1969.png",
+    imgAlt:
+      "Ilustración: persona durmiendo y ondas del sueño (delta, theta y husos)",
+    conceptos: ["Manual del sueño", "Fases N1–N3 y REM", "Delta · theta · husos"],
   },
   {
     anio: "1973",
@@ -568,6 +593,9 @@ const HITOS = [
     desc: "Acuña el término Brain-Computer Interface en UCLA.",
     relevancia:
       "Origen de las interfaces cerebro-computadora (P300, SSVEP, imaginería motora).",
+    img: "/history/1973.png",
+    imgAlt: "Ilustración: interfaz cerebro-computadora (BCI) controlada con EEG",
+    conceptos: ["Término BCI", "Control con EEG", "Cursor y dispositivos"],
   },
   {
     anio: "2000+",
@@ -576,6 +604,14 @@ const HITOS = [
     desc: "Electrodos secos, sistemas portátiles, redes neuronales y datos abiertos (PhysioNet, OpenNeuro).",
     relevancia:
       "Ciencia abierta y reproducible: usamos PhysioNet eegmmidb con el estándar BIDS-EEG.",
+    img: "/history/2000.png",
+    imgAlt:
+      "Ilustración: gorro de EEG de alta densidad inalámbrico con inteligencia artificial",
+    conceptos: [
+      "Alta densidad >128 canales",
+      "Inalámbrico y portable",
+      "IA en tiempo real",
+    ],
   },
 ];
 
@@ -594,6 +630,7 @@ function LineaTiempo() {
           <button
             key={x.anio}
             type="button"
+            aria-pressed={k === i}
             onClick={() => setI(k)}
             className="relative z-10 flex min-w-[104px] flex-1 flex-col items-center gap-1 px-1"
           >
@@ -623,25 +660,56 @@ function LineaTiempo() {
       </div>
 
       <div className="mt-4 rounded-xl border border-line bg-soft/60 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="num text-3xl font-extrabold text-cerrados">
-              {h.anio}
-            </span>
-            <div>
-              <p className="text-base font-bold leading-tight">{h.titulo}</p>
-              <p className="text-[11px] text-muted">
-                Hito {i + 1} de {HITOS.length}
-              </p>
+        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-start">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="num text-3xl font-extrabold text-cerrados">
+                  {h.anio}
+                </span>
+                <div>
+                  <p className="text-base font-bold leading-tight">
+                    {h.titulo}
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    Hito {i + 1} de {HITOS.length}
+                  </p>
+                </div>
+              </div>
+              <Insignia color="cerrados">
+                Hito {i + 1} / {HITOS.length}
+              </Insignia>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed">{h.desc}</p>
+            <ul
+              className="mt-3 flex flex-wrap gap-1.5"
+              aria-label="Conceptos clave"
+            >
+              {h.conceptos.map((c) => (
+                <li
+                  key={c}
+                  className="rounded-full border border-line bg-card px-2 py-0.5 text-[11px] font-medium"
+                >
+                  {c}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 rounded-lg border-l-4 border-brand bg-brand/8 px-3 py-2 text-xs leading-relaxed">
+              <b className="text-brand">Relevancia técnica:</b> {h.relevancia}
             </div>
           </div>
-          <Insignia color="cerrados">
-            Hito {i + 1} / {HITOS.length}
-          </Insignia>
-        </div>
-        <p className="mt-2 text-sm leading-relaxed">{h.desc}</p>
-        <div className="mt-3 rounded-lg border-l-4 border-brand bg-brand/8 px-3 py-2 text-xs leading-relaxed">
-          <b className="text-brand">Relevancia técnica:</b> {h.relevancia}
+          <figure className="shrink-0 self-center sm:self-start">
+            {/* eslint-disable-next-line @next/next/no-img-element -- ilustración local pequeña, sin optimizar. */}
+            <img
+              src={h.img}
+              alt={h.imgAlt}
+              width={150}
+              height={160}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[15/16] h-auto w-36 rounded-lg border border-line bg-white object-contain p-1 shadow-sm sm:w-44 lg:w-52"
+            />
+          </figure>
         </div>
       </div>
     </Tarjeta>
