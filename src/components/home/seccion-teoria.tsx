@@ -232,7 +232,7 @@ export function SeccionTeoria() {
         titulo="¿De dónde viene la señal de EEG?"
         descripcion="Origen biofísico en potenciales postsinápticos de neuronas piramidales corticales y propagación por conducción de volumen hasta el electrodo."
       />
-      <TarjetaOrigenCelular polaridad={polaridad} onPolaridad={setPolaridad} />
+      {/* <TarjetaOrigenCelular polaridad={polaridad} onPolaridad={setPolaridad} /> */}
       <TarjetaConduccionVolumen polaridad={polaridad} />
       {/* <SumacionSinaptica /> */}
     </section>

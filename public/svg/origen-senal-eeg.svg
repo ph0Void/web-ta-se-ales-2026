@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="origen-eeg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="Diagrama animado del origen de la señal EEG: neuronas piramidales en paralelo como dipolos, sumación de ~1.5 mV, atenuación en el cráneo y registro de 10 a 100 microvoltios en el electrodo">
+          <style id="svg-embedded-style">
+            #origen-eeg-svg {
+              --ink-main: #0f172a;
+              --ink-muted: #475569;
+              --ink-soft: #64748b;
+              --layer-cortex-fill: rgba(245, 158, 11, 0.08);
+              --layer-cortex-stroke: rgba(217, 119, 6, 0.28);
+              --layer-lcr-fill: rgba(6, 182, 212, 0.10);
+              --layer-lcr-stroke: rgba(2, 132, 199, 0.28);
+              --layer-skull-fill: rgba(148, 163, 184, 0.18);
+              --layer-skull-stroke: rgba(100, 116, 139, 0.42);
+              --layer-scalp-fill: rgba(251, 191, 36, 0.14);
+              --layer-scalp-stroke: rgba(217, 119, 6, 0.30);
+              --bone-dot: rgba(100, 116, 139, 0.32);
+              --monitor-bg: rgba(255, 255, 255, 0.88);
+              --monitor-stroke: rgba(148, 163, 184, 0.55);
+              --badge-cyan-bg: rgba(6, 182, 212, 0.12);
+              --badge-amber-bg: rgba(245, 158, 11, 0.14);
+              --cable-stroke: #475569;
+              --electrode-body: #cbd5e1;
+              --electrode-stroke: #475569;
+            }
+.txt {
+              font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            }
+
+            /* =====================================================
+               1. PULSO SINCRONIZADO DE LAS 6 NEURONAS PIRAMIDALES
+               Ciclo continuo de 8s: todas pulsan al mismo ritmo lento
+               ===================================================== */
+            .neuron-sync-glow {
+              animation: neuronPulse 4s ease-in-out infinite;
+            }
+            @keyframes neuronPulse {
+              0%, 100% { opacity: 0.38; }
+              40% { opacity: 1; }
+              65% { opacity: 0.72; }
+            }
+
+            .dipole-field-flow {
+              stroke-dasharray: 5 5;
+              animation: dipoleFlow 2s linear infinite;
+            }
+            @keyframes dipoleFlow {
+              0% { stroke-dashoffset: 20; }
+              100% { stroke-dashoffset: 0; }
+            }
+
+            /* =====================================================
+               2. ONDAS ASCENDENTES DESDE CORTEZA HASTA ELECTRODO
+               Salen fuertes (~1.5 mV), cruzan LCR y se atenúan en el cráneo
+               ===================================================== */
+            .wave-pulse-1 {
+              transform-origin: 475px 350px;
+              animation: riseAndAttenuate 8s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
+            }
+            .wave-pulse-2 {
+              transform-origin: 475px 350px;
+              animation: riseAndAttenuate 8s cubic-bezier(0.25, 0.1, 0.25, 1) 2.66s infinite;
+            }
+            .wave-pulse-3 {
+              transform-origin: 475px 350px;
+              animation: riseAndAttenuate 8s cubic-bezier(0.25, 0.1, 0.25, 1) 5.33s infinite;
+            }
+
+            @keyframes riseAndAttenuate {
+              /* Nace fuerte y ancha en la corteza (~1.5 mV) */
+              0% {
+                transform: translateY(15px) scaleX(1.02) scaleY(1.05);
+                opacity: 0;
+                stroke-width: 5.5px;
+              }
+              14% {
+                transform: translateY(-5px) scaleX(1) scaleY(1);
+                opacity: 0.95;
+                stroke-width: 5.5px;
+              }
+              /* Cruza el LCR casi intacta */
+              34% {
+                transform: translateY(-58px) scaleX(0.95) scaleY(0.92);
+                opacity: 0.88;
+                stroke-width: 4.6px;
+              }
+              /* Entra al cráneo: se frena y se atenúa bruscamente */
+              62% {
+                transform: translateY(-135px) scaleX(0.76) scaleY(0.55);
+                opacity: 0.42;
+                stroke-width: 2.3px;
+              }
+              /* Cruza el cuero cabelludo y llega muy débil al electrodo (10-100 uV) */
+              86% {
+                transform: translateY(-208px) scaleX(0.52) scaleY(0.32);
+                opacity: 0.34;
+                stroke-width: 1.5px;
+              }
+              100% {
+                transform: translateY(-228px) scaleX(0.42) scaleY(0.25);
+                opacity: 0;
+                stroke-width: 1.2px;
+              }
+            }
+
+            /* =====================================================
+               3. DESTELLO SUAVE EN EL ELECTRODO AL RECIBIR LA SEÑAL
+               ===================================================== */
+            .electrode-blink {
+              animation: electrodeReceive 2.66s ease-in-out infinite;
+            }
+            @keyframes electrodeReceive {
+              0%, 60%, 100% { opacity: 0.18; transform: scale(0.92); }
+              78% { opacity: 0.95; transform: scale(1.12); }
+            }
+
+            /* =====================================================
+               4. ONDA EEG CONTINUA EN EL MINI MONITOR (10-100 uV)
+               Período exacto de 60px
+               ===================================================== */
+            .mini-eeg-scroll {
+              animation: scrollMiniEEG 1.6s linear infinite;
+            }
+            @keyframes scrollMiniEEG {
+              0% { transform: translateX(0px); }
+              100% { transform: translateX(-60px); }
+            }
+          </style>
+
+          <defs>
+            <!-- Textura ósea punteada sutil para la capa del cráneo -->
+            <pattern id="skull-bone-pattern" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="5" r="1.2" fill="var(--bone-dot)"/>
+              <circle cx="13" cy="12" r="1.5" fill="var(--bone-dot)"/>
+              <circle cx="14" cy="3" r="0.9" fill="var(--bone-dot)"/>
+            </pattern>
+
+            <!-- Degradado de la barra vertical "Fuerza de la señal" -->
+            <linearGradient id="strength-scale-grad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#06b6d4" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.22"/>
+            </linearGradient>
+
+            <!-- Brillo suave para las ondas ascendentes -->
+            <filter id="wave-soft-glow" x="-15%" y="-30%" width="130%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+
+            <!-- Clip para el trazado continuo del mini monitor EEG -->
+            <clipPath id="mini-monitor-clip">
+              <rect x="606" y="48" width="152" height="44" rx="4"/>
+            </clipPath>
+
+            <!-- Definición reutilizable de 1 Neurona Piramidal estilizada (dipolo) -->
+            <g id="pyramidal-neuron">
+              <!-- Líneas sutiles de campo eléctrico (dipolo + hacia −) -->
+              <path class="dipole-field-flow" d="M -14 82 C -26 56, -26 24, -14 0 M 14 82 C 26 56, 26 24, 14 0" fill="none" stroke="#06b6d4" stroke-width="1.15" opacity="0.45"/>
+              <!-- Ramas superiores (Dendritas apicales) -->
+              <path d="M 0 56 L 0 12 M 0 28 L -14 14 M 0 28 L 14 14 M 0 16 L -8 6 M 0 16 L 8 6" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- Halo sincronizado en dendritas (−) -->
+              <circle class="neuron-sync-glow" cx="0" cy="4" r="13" fill="#06b6d4" fill-opacity="0.24"/>
+              <!-- Polo negativo (−) arriba -->
+              <circle cx="0" cy="4" r="8.5" fill="#06b6d4"/>
+              <line x1="-4" y1="4" x2="4" y2="4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+
+              <!-- Cuerpo triangular (Soma) abajo -->
+              <polygon points="0,52 -15,82 15,82" fill="#f59e0b" fill-opacity="0.24" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- Halo sincronizado en soma (+) -->
+              <circle class="neuron-sync-glow" cx="0" cy="72" r="14" fill="#f59e0b" fill-opacity="0.26"/>
+              <!-- Polo positivo (+) abajo -->
+              <circle cx="0" cy="72" r="8.5" fill="#f59e0b"/>
+              <line x1="-4" y1="72" x2="4" y2="72" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <line x1="0" y1="68" x2="0" y2="76" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </defs>
+
+          <!-- =================================================================
+               CAPA 1: CAPAS ANATÓMICAS HORIZONTALES (DE ABAJO HACIA ARRIBA)
+               Zona central: x=220 a x=730
+               ================================================================= -->
+
+          <!-- 1A. Cuero cabelludo (capa superior fina) -->
+          <rect x="220" y="132" width="510" height="44" rx="10" fill="var(--layer-scalp-fill)" stroke="var(--layer-scalp-stroke)" stroke-width="1.3"/>
+
+          <!-- 1B. Cráneo (capa más gruesa con textura ósea) -->
+          <rect x="220" y="182" width="510" height="86" rx="10" fill="var(--layer-skull-fill)" stroke="var(--layer-skull-stroke)" stroke-width="1.5"/>
+          <rect x="220" y="182" width="510" height="86" rx="10" fill="url(#skull-bone-pattern)"/>
+
+          <!-- 1C. Líquido cefalorraquídeo (LCR) -->
+          <rect x="220" y="274" width="510" height="50" rx="10" fill="var(--layer-lcr-fill)" stroke="var(--layer-lcr-stroke)" stroke-width="1.3"/>
+
+          <!-- 1D. Corteza cerebral (donde viven las neuronas piramidales) -->
+          <rect x="220" y="330" width="510" height="172" rx="14" fill="var(--layer-cortex-fill)" stroke="var(--layer-cortex-stroke)" stroke-width="1.4"/>
+
+          <!-- =================================================================
+               ETIQUETAS ANATÓMICAS LIMPIAS (MARGEN IZQUIERDO)
+               ================================================================= -->
+          <g class="txt">
+            <!-- Cuero cabelludo -->
+            <text x="204" y="152" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink-main)">
+              Cuero cabelludo
+            </text>
+            <text x="204" y="167" text-anchor="end" font-size="10.5" fill="var(--ink-soft)">
+              Superficie externa
+            </text>
+
+            <!-- Cráneo -->
+            <text x="204" y="218" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink-main)">
+              Cráneo
+            </text>
+            <text x="204" y="234" text-anchor="end" font-size="11" font-weight="600" fill="#d97706">
+              Frena y atenúa
+            </text>
+            <text x="204" y="249" text-anchor="end" font-size="10" fill="var(--ink-soft)">
+              Barrera ósea resistente
+            </text>
+
+            <!-- Líquido (LCR) -->
+            <text x="204" y="297" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink-main)">
+              Líquido (LCR)
+            </text>
+            <text x="204" y="312" text-anchor="end" font-size="10.5" fill="#0284c7">
+              Pasa con facilidad
+            </text>
+
+            <!-- Corteza cerebral -->
+            <text x="204" y="400" text-anchor="end" font-size="13.5" font-weight="700" fill="var(--ink-main)">
+              Corteza cerebral
+            </text>
+            <text x="204" y="416" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">
+              Pequeñas baterías
+            </text>
+            <text x="204" y="430" text-anchor="end" font-size="10.5" fill="var(--ink-muted)">
+              (dipolos en paralelo)
+            </text>
+          </g>
+
+          <!-- =================================================================
+               CAPA 2: 6 NEURONAS PIRAMIDALES EN PARALELO (CORTEZA)
+               ================================================================= -->
+          <g id="neurons-row">
+            <use href="#pyramidal-neuron" x="285" y="372"/>
+            <use href="#pyramidal-neuron" x="361" y="372"/>
+            <use href="#pyramidal-neuron" x="437" y="372"/>
+            <use href="#pyramidal-neuron" x="513" y="372"/>
+            <use href="#pyramidal-neuron" x="589" y="372"/>
+            <use href="#pyramidal-neuron" x="665" y="372"/>
+
+            <!-- Indicadores concisos de Dendritas (−) y Soma (+) -->
+            <g class="txt">
+              <text x="234" y="381" font-size="10.5" font-weight="700" fill="#0284c7">− Dendritas</text>
+              <text x="234" y="451" font-size="10.5" font-weight="700" fill="#d97706">+ Soma</text>
+
+              <!-- Título de la población neuronal -->
+              <text x="475" y="489" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink-muted)">
+                Neuronas piramidales en paralelo (PPSE/PPSI · 10–100 ms)
+              </text>
+            </g>
+
+            <!-- Llave inferior de trabajo en equipo / sumación -->
+            <path d="M 275 508 L 275 516 L 470 516 L 475 522 L 480 516 L 675 516 L 675 508" fill="none" stroke="#0284c7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+            <text x="475" y="541" text-anchor="middle" class="txt" font-size="12" font-weight="700" fill="#0284c7">
+              ≈ 6 cm² · millones sincronizadas (sus corrientes se suman)
+            </text>
+          </g>
+
+          <!-- =================================================================
+               CAPA 3: ONDAS ELÉCTRICAS ASCENDENTES (CONDUCCIÓN DE VOLUMEN)
+               ================================================================= -->
+          <g id="ascending-waves" filter="url(#wave-soft-glow)">
+            <!-- Pulso 1 -->
+            <path class="wave-pulse-1" d="M 280 356 Q 475 316 670 356" fill="none" stroke="#06b6d4" stroke-linecap="round"/>
+            <!-- Pulso 2 -->
+            <path class="wave-pulse-2" d="M 280 356 Q 475 316 670 356" fill="none" stroke="#06b6d4" stroke-linecap="round"/>
+            <!-- Pulso 3 -->
+            <path class="wave-pulse-3" d="M 280 356 Q 475 316 670 356" fill="none" stroke="#06b6d4" stroke-linecap="round"/>
+          </g>
+
+          <!-- Insignia de amplitud al salir de la corteza (~1.5 mV) -->
+          <g class="txt">
+            <rect x="634" y="286" width="84" height="24" rx="12" fill="var(--badge-amber-bg)" stroke="#f59e0b" stroke-width="1" stroke-opacity="0.6"/>
+            <text x="676" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#d97706">
+              ~1.5 mV
+            </text>
+          </g>
+
+          <!-- =================================================================
+               CAPA 4: ELECTRODO METÁLICO + CABLE + MINI MONITOR EEG
+               ================================================================= -->
+          <g id="electrode-and-monitor">
+            <!-- Halo de recepción en el electrodo -->
+            <circle class="electrode-blink" cx="475" cy="122" r="24" fill="#06b6d4" fill-opacity="0.32" style="transform-origin: 475px 122px;"/>
+
+            <!-- Base de gel conductivo sobre el cuero cabelludo -->
+            <rect x="453" y="124" width="44" height="8" rx="4" fill="#06b6d4" fill-opacity="0.5"/>
+
+            <!-- Copa metálica del electrodo EEG -->
+            <path d="M 455 124 L 461 106 L 489 106 L 495 124 Z" fill="var(--electrode-body)" stroke="var(--electrode-stroke)" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="470" y="96" width="10" height="10" rx="2" fill="var(--electrode-stroke)"/>
+
+            <!-- Etiqueta del electrodo -->
+            <text x="444" y="114" text-anchor="end" class="txt" font-size="12" font-weight="700" fill="var(--ink-main)">
+              Electrodo EEG
+            </text>
+
+            <!-- Cable saliendo del electrodo hacia el mini monitor -->
+            <path d="M 475 96 C 475 66, 535 66, 594 66" fill="none" stroke="var(--cable-stroke)" stroke-width="2.4" stroke-linecap="round"/>
+
+            <!-- Mini monitor minimalista de señal EEG -->
+            <g id="mini-monitor">
+              <rect x="594" y="18" width="176" height="96" rx="14" fill="var(--monitor-bg)" stroke="var(--monitor-stroke)" stroke-width="1.4"/>
+              <!-- Encabezado del monitor -->
+              <circle cx="611" cy="34" r="4" fill="#06b6d4"/>
+              <text x="621" y="38" class="txt" font-size="10.5" font-weight="700" fill="var(--ink-main)">
+                Señal registrada
+              </text>
+
+              <!-- Línea base del monitor -->
+              <line x1="606" y1="70" x2="758" y2="70" stroke="#94a3b8" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.5"/>
+
+              <!-- Onda EEG pequeña y continua fluyendo en vivo -->
+              <g clip-path="url(#mini-monitor-clip)">
+                <g class="mini-eeg-scroll">
+                  <path d="M 600 70&#10;                       Q 608 62, 615 70 T 630 70 Q 638 64, 645 70 T 660 70&#10;                       Q 668 62, 675 70 T 690 70 Q 698 64, 705 70 T 720 70&#10;                       Q 728 62, 735 70 T 750 70 Q 758 64, 765 70 T 780 70&#10;                       Q 788 62, 795 70 T 810 70 Q 818 64, 825 70 T 840 70" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- Etiqueta destacada 10–100 µV -->
+              <text x="682" y="102" text-anchor="middle" class="txt" font-size="11.5" font-weight="800" fill="#0284c7">
+                10–100 µV · Señal muy debilitada
+              </text>
+            </g>
+          </g>
+
+          <!-- =================================================================
+               CAPA 5: INDICADOR VERTICAL DE "FUERZA DE LA SEÑAL" (DERECHA)
+               ================================================================= -->
+          <g id="signal-strength-indicator" class="txt">
+            <text x="858" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-main)">
+              Fuerza de la señal
+            </text>
+
+            <!-- Barra vertical degradada que se estrecha hacia arriba (atenuación) -->
+            <polygon points="846,455 870,455 861,168 855,168" fill="url(#strength-scale-grad)"/>
+            <!-- Punta de flecha superior -->
+            <polygon points="858,154 850,170 866,170" fill="#06b6d4" fill-opacity="0.55"/>
+
+            <!-- Valor superior (Superficie) -->
+            <text x="858" y="192" text-anchor="middle" font-size="12" font-weight="800" fill="#0284c7">
+              10–100 µV
+            </text>
+            <text x="858" y="207" text-anchor="middle" font-size="10" fill="var(--ink-soft)">
+              en superficie
+            </text>
+
+            <!-- Etiqueta intermedia de atenuación -->
+            <rect x="814" y="294" width="88" height="24" rx="12" fill="var(--badge-cyan-bg)"/>
+            <text x="858" y="310" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">
+              Atenuación
+            </text>
+
+            <!-- Valor inferior (Corteza) -->
+            <text x="858" y="476" text-anchor="middle" font-size="13" font-weight="800" fill="#d97706">
+              ~1.5 mV
+            </text>
+            <text x="858" y="491" text-anchor="middle" font-size="10" fill="var(--ink-soft)">
+              en corteza
+            </text>
+          </g>
+        </svg>
