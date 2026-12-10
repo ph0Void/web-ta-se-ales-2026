@@ -1,6 +1,16 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Database, History, Home, Presentation, Radio, Settings, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  History,
+  Home,
+  Presentation,
+  Radio,
+  Settings,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -11,7 +21,12 @@ export const NAV_ITEMS = [
   { href: "/inicio", etiqueta: "Inicio", corta: "Inicio", icono: Home },
   { href: "/datos", etiqueta: "Datos", corta: "Datos", icono: Database },
   { href: "/demo", etiqueta: "Demo en vivo", corta: "Demo", icono: Radio },
-  { href: "/historial", etiqueta: "Historial", corta: "Historial", icono: History },
+  {
+    href: "/historial",
+    etiqueta: "Historial",
+    corta: "Historial",
+    icono: History,
+  },
   { href: "/ajustes", etiqueta: "Ajustes", corta: "Ajustes", icono: Settings },
 ];
 
@@ -67,7 +82,9 @@ export function Sidebar() {
           type="button"
           onClick={alternar}
           title={colapsado ? "Expandir menú lateral" : "Colapsar menú lateral"}
-          aria-label={colapsado ? "Expandir menú lateral" : "Colapsar menú lateral"}
+          aria-label={
+            colapsado ? "Expandir menú lateral" : "Colapsar menú lateral"
+          }
           className={cn(
             "group flex h-14 w-full cursor-pointer items-center gap-2.5 border-b border-line/60 px-3.5 text-left transition-colors hover:bg-soft",
             colapsado && "justify-center px-0",
@@ -76,14 +93,19 @@ export function Sidebar() {
           <LogoBerger />
           {!colapsado && (
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-bold tracking-tight text-fg">Berger Lab</p>
+              <p className="truncate text-sm font-bold tracking-tight text-fg">
+                Berger Lab
+              </p>
               <p className="truncate text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
-                Estación EEG multimodal
+                Introduccion a EEG
               </p>
             </div>
           )}
           {!colapsado && (
-            <ChevronLeft size={15} className="shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100" />
+            <ChevronLeft
+              size={15}
+              className="shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100"
+            />
           )}
         </button>
 
@@ -97,7 +119,9 @@ export function Sidebar() {
                 title={etiqueta}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  activo ? "bg-brand/12 text-brand" : "text-muted hover:bg-soft hover:text-fg",
+                  activo
+                    ? "bg-brand/12 text-brand"
+                    : "text-muted hover:bg-soft hover:text-fg",
                   colapsado && "justify-center px-0",
                 )}
               >
@@ -115,12 +139,15 @@ export function Sidebar() {
             title="Modo proyector: aumenta fuentes y gráficas"
             className={cn(
               "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              proyector ? "bg-cerrados/15 text-cerrados" : "text-muted hover:bg-soft hover:text-fg",
+              proyector
+                ? "bg-cerrados/15 text-cerrados"
+                : "text-muted hover:bg-soft hover:text-fg",
               colapsado && "justify-center px-0",
             )}
           >
             <Presentation size={18} className="shrink-0" />
-            {!colapsado && (proyector ? "Modo proyector: ON" : "Modo proyector")}
+            {!colapsado &&
+              (proyector ? "Modo proyector: ON" : "Modo proyector")}
           </button>
           {colapsado && (
             <button
@@ -137,8 +164,17 @@ export function Sidebar() {
 
       {/* ── Cajón lateral deslizable en móvil (< md) ── */}
       {movilAbierto && (
-        <div className="fixed inset-0 z-[85] md:hidden" role="dialog" aria-modal="true" aria-label="Menú principal">
-          <div className="absolute inset-0 bg-black/45 backdrop-blur-[1px]" onClick={cerrarMovil} aria-hidden />
+        <div
+          className="fixed inset-0 z-[85] md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menú principal"
+        >
+          <div
+            className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
+            onClick={cerrarMovil}
+            aria-hidden
+          />
           <aside className="relative flex h-full w-72 max-w-[84vw] flex-col border-r border-line bg-card shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <button
@@ -148,7 +184,9 @@ export function Sidebar() {
               >
                 <LogoBerger />
                 <div className="leading-tight">
-                  <p className="text-sm font-bold tracking-tight text-fg">Berger Lab</p>
+                  <p className="text-sm font-bold tracking-tight text-fg">
+                    Berger Lab
+                  </p>
                   <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
                     Estación EEG multimodal
                   </p>
@@ -166,7 +204,8 @@ export function Sidebar() {
 
             <nav className="flex-1 space-y-1 p-3">
               {NAV_ITEMS.map(({ href, etiqueta, icono: Icono }) => {
-                const activo = pathname === href || pathname.startsWith(href + "/");
+                const activo =
+                  pathname === href || pathname.startsWith(href + "/");
                 return (
                   <Link
                     key={href}
@@ -174,7 +213,9 @@ export function Sidebar() {
                     onClick={cerrarMovil}
                     className={cn(
                       "flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
-                      activo ? "bg-brand/12 text-brand" : "text-muted hover:bg-soft hover:text-fg",
+                      activo
+                        ? "bg-brand/12 text-brand"
+                        : "text-muted hover:bg-soft hover:text-fg",
                     )}
                   >
                     <Icono size={18} className="shrink-0" />
@@ -190,7 +231,9 @@ export function Sidebar() {
                 onClick={alternarProyector}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors",
-                  proyector ? "bg-cerrados/15 text-cerrados" : "text-muted hover:bg-soft hover:text-fg",
+                  proyector
+                    ? "bg-cerrados/15 text-cerrados"
+                    : "text-muted hover:bg-soft hover:text-fg",
                 )}
               >
                 <Presentation size={18} className="shrink-0" />

@@ -1,10 +1,19 @@
 "use client";
 
-import { Camera, Cpu, Database, HardDrive, Users } from "lucide-react";
+import { Camera, Cpu, Database, HardDrive, Play, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { GraficaEspectro, type MarcaPico, type SerieEspectro } from "@/components/charts/spectrum-chart";
+import {
+  GraficaEspectro,
+  type MarcaPico,
+  type SerieEspectro,
+} from "@/components/charts/spectrum-chart";
 import { Boton } from "@/components/ui/button";
-import { Insignia, Metrica, Tarjeta, TituloTarjeta } from "@/components/ui/card";
+import {
+  Insignia,
+  Metrica,
+  Tarjeta,
+  TituloTarjeta,
+} from "@/components/ui/card";
 import { Selector } from "@/components/ui/controls";
 import { aDb } from "@/lib/eeg/spectral";
 import { cn, fmt } from "@/lib/utils";
@@ -13,14 +22,35 @@ import Link from "next/link";
 
 type EstadoCamara = "detectando" | "disponible" | "no";
 
-function TarjetaEstado({ icono, titulo, valor, detalle, ok }: { icono: React.ReactNode; titulo: string; valor: string; detalle: string; ok: boolean | null }) {
+function TarjetaEstado({
+  icono,
+  titulo,
+  valor,
+  detalle,
+  ok,
+}: {
+  icono: React.ReactNode;
+  titulo: string;
+  valor: string;
+  detalle: string;
+  ok: boolean | null;
+}) {
   return (
     <Tarjeta className="flex items-start gap-3 p-3.5">
-      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/12 text-brand">{icono}</div>
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand/12 text-brand">
+        {icono}
+      </div>
       <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{titulo}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+          {titulo}
+        </p>
         <p className="flex items-center gap-1.5 text-sm font-semibold">
-          <span className={cn("h-2 w-2 rounded-full", ok === null ? "bg-muted" : ok ? "bg-ok" : "bg-red-500")} />
+          <span
+            className={cn(
+              "h-2 w-2 rounded-full",
+              ok === null ? "bg-muted" : ok ? "bg-ok" : "bg-red-500",
+            )}
+          />
           {valor}
         </p>
         <p className="num truncate text-[11px] text-muted">{detalle}</p>
@@ -48,14 +78,18 @@ export function HeroBerger() {
     }
     navigator.mediaDevices
       .enumerateDevices()
-      .then((d) => setCamara(d.some((x) => x.kind === "videoinput") ? "disponible" : "no"))
+      .then((d) =>
+        setCamara(d.some((x) => x.kind === "videoinput") ? "disponible" : "no"),
+      )
       .catch(() => setCamara("no"));
   }, []);
 
   useEffect(() => {
     let vivo = true;
     setError(null);
-    fetch(`/api/eeg/${sujeto}?canal=Oz&partes=base&ica=1`, { cache: "no-store" })
+    fetch(`/api/eeg/${sujeto}?canal=Oz&partes=base&ica=1`, {
+      cache: "no-store",
+    })
       .then(async (r) => {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error ?? "Error");
@@ -68,9 +102,30 @@ export function HeroBerger() {
     };
   }, [sujeto]);
 
-  const series = useMemo<SerieEspectro[]>(() => (res ? res.series.map((s) => ({ nombre: s.etiqueta, color: s.color, f: s.welch.f, y: s.welch.psd })) : []), [res]);
+  const series = useMemo<SerieEspectro[]>(
+    () =>
+      res
+        ? res.series.map((s) => ({
+            nombre: s.etiqueta,
+            color: s.color,
+            f: s.welch.f,
+            y: s.welch.psd,
+          }))
+        : [],
+    [res],
+  );
   const picos = useMemo<MarcaPico[]>(
-    () => (res ? res.series.filter((s) => s.picoAlfaHz && s.picoAlfaPsd).map((s) => ({ f: s.picoAlfaHz as number, y: s.picoAlfaPsd as number, etiqueta: `α ${(s.picoAlfaHz as number).toFixed(1)} Hz`, color: s.color })) : []),
+    () =>
+      res
+        ? res.series
+            .filter((s) => s.picoAlfaHz && s.picoAlfaPsd)
+            .map((s) => ({
+              f: s.picoAlfaHz as number,
+              y: s.picoAlfaPsd as number,
+              etiqueta: `α ${(s.picoAlfaHz as number).toFixed(1)} Hz`,
+              color: s.color,
+            }))
+        : [],
     [res],
   );
   const abiertos = res?.series.find((s) => s.id === "R01");
@@ -85,50 +140,56 @@ export function HeroBerger() {
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-abiertos/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-cerrados/15 blur-3xl" />
         <div className="relative">
-          <Insignia color="brand">Introducción a la Electroencefalografía (EEG)</Insignia>
+          <Insignia color="brand">
+            Introducción a la Electroencefalografía (EEG)
+          </Insignia>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight md:text-5xl">
-            Berger Lab <span className="bg-gradient-to-r from-abiertos to-cerrados bg-clip-text text-transparent">· Estación EEG Multimodal</span>
+            Berger Lab{" "}
+            <span className="bg-gradient-to-r from-abiertos to-cerrados bg-clip-text text-transparent">
+              · Estación EEG Multimodal
+            </span>
           </h1>
           <p className="mt-3 max-w-3xl text-sm text-muted md:text-base">
-            Estudia, expone y demuestra en vivo el <b className="text-fg">Efecto Berger</b>: el ritmo alfa occipital (8–12 Hz) aumenta al cerrar los ojos y se bloquea al abrirlos. Todo el procesamiento (EDF, filtros, FastICA, PSD, STFT) corre en TypeScript, con EEG real de PhysioNet y detección ocular por cámara o imagen.
+            El <b className="text-fg">electroencefalograma (EEG) </b> nos
+            permite medir de forma segura la actividad eléctrica que genera
+            nuestro cerebro. Dentro de estas señales destaca el{" "}
+            <b className="text-fg">Efecto Berger</b>, un fenómeno clásico en el
+            que, al estar relajados y cerrar los ojos, aparece una onda cerebral
+            muy marcada llamada ritmo alfa, la cual disminuye bruscamente en el
+            instante en que abrimos los ojos para procesar lo que vemos. En este
+            proyecto analizaremos señales reales para observar y demostrar de
+            manera práctica cómo responde nuestro cerebro ante este simple gesto
+            cotidiano.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link href="/demo">
-              <Boton variante="primario">▶ Ir a la Demo en Vivo</Boton>
+              <Boton variante="primario">
+                <Play size={14} />
+                Ver demo
+              </Boton>
             </Link>
             <Link href="/datos">
-              <Boton>Explorar datos y espectros</Boton>
+              <Boton>
+                <Database size={14} /> Ver datos
+              </Boton>
             </Link>
           </div>
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <TarjetaEstado
-          icono={<Database size={18} />}
-          titulo="Dataset PhysioNet"
-          valor={estado ? `${estado.physionet.sujetos} sujetos` : "Consultando…"}
-          detalle={estado ? `eegmmidb · fs ${estado.physionet.muestraFs ?? "—"} Hz · embebidos ${estado.physionet.embebidos.join(", ")}` : "—"}
-          ok={estado ? estado.physionet.sujetos > 0 : null}
-        />
-        <TarjetaEstado
-          icono={<Users size={18} />}
-          titulo="Cohorte histórica"
-          valor={estado?.cohorte ? `n = ${estado.cohorte.n}` : "Sin CSV"}
-          detalle={estado?.cohorte ? `Δα = ${fmt(estado.cohorte.incrementoMedia, 0)} ± ${fmt(estado.cohorte.incrementoSd, 0)} %` : "npx tsx scripts/generar-historico.ts"}
-          ok={estado ? Boolean(estado.cohorte) : null}
-        />
-        <TarjetaEstado icono={<Camera size={18} />} titulo="Cámara web" valor={camara === "disponible" ? "Disponible" : camara === "no" ? "No detectada" : "Detectando…"} detalle={`MediaPipe offline: ${estado?.modelosOffline.mediapipe ? "modelo local ✓" : "—"} · ${estado?.modelosOffline.imagenesMuestra ?? 0} fotos de muestra`} ok={camara === "detectando" ? null : camara === "disponible"} />
-        <TarjetaEstado icono={<Cpu size={18} />} titulo="Motor DSP TypeScript" valor="Operativo" detalle={`Notch · Butterworth · FastICA · Welch · STFT (${estado?.modelosOffline.icaEnCache ?? 0} ICA en caché)`} ok={true} />
-        <TarjetaEstado icono={<HardDrive size={18} />} titulo="Almacenamiento local" valor={estado?.baseDatos.ok ? "Conectado" : estado ? "Sin conexión" : "Consultando…"} detalle={estado ? `${estado.baseDatos.motor} · ${estado.baseDatos.sesiones} experimentos` : "—"} ok={estado ? estado.baseDatos.ok : null} />
-      </div>
-
       <Tarjeta>
         <TituloTarjeta
-          sub="EEG real de PhysioNet (eegmmidb): R01 = ojos abiertos, R02 = ojos cerrados · canal Oz · Notch 60 Hz + Butterworth 1–40 Hz + FastICA · PSD de Welch"
+          sub="EEG de PhysioNet (eegmmidb): R01 = ojos abiertos, R02 = ojos cerrados · canal Oz · Notch 60 Hz + Butterworth 1–40 Hz + FastICA · PSD de Welch"
           derecha={
-            <Selector value={sujeto} onChange={(e) => setSujeto(e.target.value)} aria-label="Sujeto">
-              {(estado?.physionet.embebidos.length ? estado.physionet.embebidos : ["S001", "S002", "S003"]).map((s) => (
+            <Selector
+              value={sujeto}
+              onChange={(e) => setSujeto(e.target.value)}
+              aria-label="Sujeto"
+            >
+              {(estado?.physionet.embebidos.length
+                ? estado.physionet.embebidos
+                : ["S001", "S002", "S003"]
+              ).map((s) => (
                 <option key={s} value={s}>
                   Sujeto {s}
                 </option>
@@ -139,9 +200,20 @@ export function HeroBerger() {
           Efecto Berger en vivo · Hans Berger (1929)
         </TituloTarjeta>
         <p className="mb-4 max-w-4xl text-sm text-muted">
-          En 1929 Hans Berger publicó el primer EEG humano y describió que, al cerrar los ojos, aparecía una oscilación regular de ≈10 Hz (el «ritmo alfa»), que desaparecía al abrirlos o concentrarse. Hoy sabemos que refleja la sincronización tálamo-cortical de la corteza visual cuando no recibe entrada retiniana (<i>bloqueo alfa</i>).
+          En 1929, Hans Berger descubrió que al cerrar los ojos en reposo la
+          corteza visual genera una fuerte onda de ~10 Hz llamada ritmo alfa, la
+          cual se atenúa bruscamente al abrirlos para procesar estímulos
+          visuales (fenómeno conocido como bloqueo alfa).
+          <br />
+          Hoy sabemos que refleja la sincronización tálamo-cortical de la
+          corteza visual cuando no recibe entrada retiniana (<i>bloqueo alfa</i>
+          ).
         </p>
-        {error ? <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500">{error}</p> : null}
+        {error ? (
+          <p className="rounded-lg bg-red-500/10 p-3 text-sm text-red-500">
+            {error}
+          </p>
+        ) : null}
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div>
             {series.length ? (
@@ -155,14 +227,35 @@ export function HeroBerger() {
                 iaSubtitulo={`α abiertos=${fmt(aA)} µV² → α cerrados=${fmt(aC)} µV² (Δα=${incremento !== null ? `${fmt(incremento, 0)}%` : "—"})`}
               />
             ) : (
-              <div className="grid h-[340px] place-items-center text-sm text-muted">Procesando EEG real…</div>
+              <div className="grid h-[340px] place-items-center text-sm text-muted">
+                Procesando EEG real…
+              </div>
             )}
           </div>
           <div className="grid content-start gap-3">
-            <Metrica etiqueta="Ojos abiertos (R01) · α" valor={fmt(aA)} unidad="µV²" color="var(--abiertos)" sub={`${fmt(aDb(aA), 1)} dB · pico ${fmt(abiertos?.picoAlfaHz, 1)} Hz`} />
-            <Metrica etiqueta="Ojos cerrados (R02) · α" valor={fmt(aC)} unidad="µV²" color="var(--cerrados)" sub={`${fmt(aDb(aC), 1)} dB · pico ${fmt(cerrados?.picoAlfaHz, 1)} Hz`} />
-            <Metrica etiqueta="Incremento Δα" valor={incremento === null ? "—" : `${incremento >= 0 ? "+" : ""}${fmt(incremento, 0)} %`} sub="(α cerrados − α abiertos) / α abiertos" />
-            <p className="text-[11px] text-muted">Pulsa «✨ Interpretar» arriba a la derecha de la gráfica para analizarla en el panel lateral de IA.</p>
+            <Metrica
+              etiqueta="Ojos abiertos (R01) · α"
+              valor={fmt(aA)}
+              unidad="µV²"
+              color="var(--abiertos)"
+              sub={`${fmt(aDb(aA), 1)} dB · pico ${fmt(abiertos?.picoAlfaHz, 1)} Hz`}
+            />
+            <Metrica
+              etiqueta="Ojos cerrados (R02) · α"
+              valor={fmt(aC)}
+              unidad="µV²"
+              color="var(--cerrados)"
+              sub={`${fmt(aDb(aC), 1)} dB · pico ${fmt(cerrados?.picoAlfaHz, 1)} Hz`}
+            />
+            <Metrica
+              etiqueta="Incremento Δα"
+              valor={
+                incremento === null
+                  ? "—"
+                  : `${incremento >= 0 ? "+" : ""}${fmt(incremento, 0)} %`
+              }
+              sub="(α cerrados − α abiertos) / α abiertos"
+            />
           </div>
         </div>
       </Tarjeta>

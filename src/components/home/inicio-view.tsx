@@ -7,8 +7,22 @@
  * manteniendo vivos todos los gráficos, sliders y simuladores.
  */
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, MonitorPlay, Sparkles, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
+  MonitorPlay,
+  Sparkles,
+  X,
+} from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Boton } from "@/components/ui/button";
 import { Selector } from "@/components/ui/controls";
 import { usePantallaCompleta } from "@/components/layout/use-fullscreen";
@@ -23,13 +37,33 @@ import { SeccionRitmos } from "./seccion-ritmos";
 import { SeccionTeoria } from "./seccion-teoria";
 
 const DIAPOSITIVAS: { id: string; titulo: string; contenido: ReactNode }[] = [
-  { id: "berger", titulo: "Efecto Berger en vivo", contenido: <HeroBerger /> },
-  { id: "teoria", titulo: "01 · Base teórica", contenido: <SeccionTeoria /> },
-  { id: "contexto", titulo: "02 · Contexto neuroanatómico e histórico", contenido: <SeccionContexto /> },
-  { id: "adquisicion", titulo: "03 · Cadena de adquisición", contenido: <SeccionAdquisicion /> },
-  { id: "ritmos", titulo: "04 · Ritmos cerebrales y procesamiento", contenido: <SeccionRitmos /> },
-  { id: "espectral", titulo: "05 · Análisis espectral y tiempo-frecuencia", contenido: <SeccionEspectral /> },
-  { id: "ecosistema", titulo: "06 · Ecosistema de software y aplicaciones", contenido: <SeccionEcosistema /> },
+  { id: "berger", titulo: "Introduccion", contenido: <HeroBerger /> },
+  { id: "teoria", titulo: "Marco Teórico", contenido: <SeccionTeoria /> },
+  {
+    id: "contexto",
+    titulo: "Contexto Historico",
+    contenido: <SeccionContexto />,
+  },
+  {
+    id: "adquisicion",
+    titulo: "Cadena de adquisición",
+    contenido: <SeccionAdquisicion />,
+  },
+  {
+    id: "ritmos",
+    titulo: "Señales y Procesamiento",
+    contenido: <SeccionRitmos />,
+  },
+  {
+    id: "espectral",
+    titulo: "Análisis Espectral y Frecuencia",
+    contenido: <SeccionEspectral />,
+  },
+  {
+    id: "ecosistema",
+    titulo: "Librerias y Bibliografia",
+    contenido: <SeccionEcosistema />,
+  },
 ];
 
 export function InicioView() {
@@ -55,7 +89,10 @@ export function InicioView() {
     await salir();
   }, [salir]);
 
-  const ir = useCallback((d: number) => setIdx((i) => Math.min(total - 1, Math.max(0, i + d))), [total]);
+  const ir = useCallback(
+    (d: number) => setIdx((i) => Math.min(total - 1, Math.max(0, i + d))),
+    [total],
+  );
 
   // Atajos de teclado (← → Esc, Re Pág / Av Pág)
   useEffect(() => {
@@ -84,8 +121,8 @@ export function InicioView() {
   const cabecera = (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3">
       <div>
-        <p className="text-sm font-semibold">Plataforma de exposición académica</p>
-        <p className="text-xs text-muted">Todas las gráficas y simuladores son interactivos, también en modo presentación.</p>
+        <p className="text-sm font-semibold">Trabajo Aplicativo 2026 - II</p>
+        <p className="text-xs text-muted">Curso: Señales y Sistemas</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Boton onClick={() => void alternar()}>
@@ -93,7 +130,7 @@ export function InicioView() {
           {activa ? "Salir de pantalla completa" : "Pantalla completa"}
         </Boton>
         <Boton variante="primario" onClick={() => void iniciarPpt()}>
-          <MonitorPlay size={15} /> Modo Presentación (PPT)
+          <MonitorPlay size={15} /> Modo Presentación
         </Boton>
       </div>
     </div>
@@ -103,7 +140,10 @@ export function InicioView() {
     <>
       <div className="mx-auto max-w-[1500px]">
         {cabecera}
-        <nav className="mb-5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap" aria-label="Secciones">
+        <nav
+          className="mb-5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap"
+          aria-label="Secciones"
+        >
           {DIAPOSITIVAS.map((d, k) => (
             <a
               key={d.id}
@@ -127,16 +167,25 @@ export function InicioView() {
         <div
           className={cn(
             "fixed inset-y-0 left-0 z-[70] flex flex-col bg-bg transition-[right] duration-200",
-            chatAbierto ? "right-0 lg:right-[360px] xl:right-[400px]" : "right-0",
+            chatAbierto
+              ? "right-0 lg:right-[360px] xl:right-[400px]"
+              : "right-0",
           )}
           role="dialog"
           aria-label="Modo presentación"
         >
           <div className="flex items-center justify-between gap-2 border-b border-line bg-card px-3 py-2 sm:px-5">
-            <p className="truncate text-xs font-semibold sm:text-sm">Berger Lab · {DIAPOSITIVAS[idx].titulo}</p>
+            <p className="truncate text-xs font-semibold sm:text-sm">
+              Berger Lab · {DIAPOSITIVAS[idx].titulo}
+            </p>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-              <Boton tamano="sm" variante={chatAbierto ? "primario" : "contorno"} onClick={alternarChat}>
-                <Sparkles size={13} /> <span className="hidden sm:inline">Asistente</span> IA
+              <Boton
+                tamano="sm"
+                variante={chatAbierto ? "primario" : "contorno"}
+                onClick={alternarChat}
+              >
+                <Sparkles size={13} />{" "}
+                <span className="hidden sm:inline">Asistente</span> IA
               </Boton>
               <button
                 type="button"
@@ -144,7 +193,8 @@ export function InicioView() {
                 className="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted hover:bg-soft"
                 aria-label="Salir de la presentación"
               >
-                <X size={14} /> <span className="hidden sm:inline">Salir (Esc)</span>
+                <X size={14} />{" "}
+                <span className="hidden sm:inline">Salir (Esc)</span>
               </button>
             </div>
           </div>
@@ -164,7 +214,8 @@ export function InicioView() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2 border-t border-line bg-card/95 px-3 py-2 sm:gap-3 sm:px-4">
             <Boton tamano="sm" onClick={() => ir(-1)} disabled={idx === 0}>
-              <ChevronLeft size={15} /> <span className="hidden xs:inline">Anterior</span>
+              <ChevronLeft size={15} />{" "}
+              <span className="hidden xs:inline">Anterior</span>
             </Boton>
             <span className="num text-xs font-medium sm:text-sm">
               {idx + 1} / {total}
@@ -181,10 +232,17 @@ export function InicioView() {
                 </option>
               ))}
             </Selector>
-            <Boton tamano="sm" onClick={() => ir(1)} disabled={idx === total - 1}>
-              <span className="hidden xs:inline">Siguiente</span> <ChevronRight size={15} />
+            <Boton
+              tamano="sm"
+              onClick={() => ir(1)}
+              disabled={idx === total - 1}
+            >
+              <span className="hidden xs:inline">Siguiente</span>{" "}
+              <ChevronRight size={15} />
             </Boton>
-            <span className="hidden text-[11px] text-muted md:inline">Atajos: ← → · Esc</span>
+            <span className="hidden text-[11px] text-muted md:inline">
+              Atajos: ← → · Esc
+            </span>
           </div>
         </div>
       )}

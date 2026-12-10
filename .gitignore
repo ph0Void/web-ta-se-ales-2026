@@ -26,6 +26,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+.opencode/
+
 # Logs
 *.log
 npm-debug.log*
