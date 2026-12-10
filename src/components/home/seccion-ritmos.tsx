@@ -23,7 +23,10 @@ export function SeccionRitmos() {
               background: b.relleno,
             }}
           >
-            <p className="text-2xl font-extrabold leading-none" style={{ color: b.color }}>
+            <p
+              className="text-2xl font-extrabold leading-none"
+              style={{ color: b.color }}
+            >
               {b.simbolo}
             </p>
             <p className="mt-2 flex items-baseline gap-1.5">
@@ -32,12 +35,14 @@ export function SeccionRitmos() {
                 {b.id === "gamma" ? "> 30 Hz" : `${b.min}–${b.max} Hz`}
               </span>
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">{b.descripcion}</p>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+              {b.descripcion}
+            </p>
           </div>
         ))}
       </div>
       <MezcladorRitmos />
-      <LaboratorioArtefactos />
+      {/* <LaboratorioArtefactos /> */}
     </section>
   );
 }
