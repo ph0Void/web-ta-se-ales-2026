@@ -3,7 +3,12 @@
 import { Brain } from "lucide-react";
 import { useMemo, useState } from "react";
 import { GraficaTiempo } from "@/components/charts/time-chart";
-import { EncabezadoSeccion, Insignia, Tarjeta, TituloTarjeta } from "@/components/ui/card";
+import {
+  EncabezadoSeccion,
+  Insignia,
+  Tarjeta,
+  TituloTarjeta,
+} from "@/components/ui/card";
 import { Deslizador } from "@/components/ui/controls";
 import { TarjetaConduccionVolumen } from "./conduccion-volumen";
 import { crearRng } from "@/lib/eeg/synth";
@@ -26,7 +31,9 @@ function TarjetaOrigenCelular({
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-pink-500/15 text-pink-500">
               <Brain size={18} />
             </span>
-            <h3 className="text-base font-bold tracking-tight">Origen celular</h3>
+            <h3 className="text-base font-bold tracking-tight">
+              Origen celular
+            </h3>
           </div>
           <div className="flex rounded-lg border border-line bg-soft p-0.5 text-[11px]">
             <button
@@ -53,9 +60,10 @@ function TarjetaOrigenCelular({
         </div>
 
         <p className="text-sm leading-relaxed text-muted">
-          La fuente dominante <b className="text-fg">no son los potenciales de acción</b> (demasiado breves, ~1 ms, y asincrónicos), sino los{" "}
-          <b className="text-fg">potenciales postsinápticos</b> (PPSE/PPSI) de las{" "}
-          <b className="text-fg">neuronas piramidales</b> de la corteza: duran 10–100 ms y se suman temporalmente.
+          La señal del EEG no proviene de los impulsos rápidos de una sola
+          neurona, sino de la suma de millones de neuronas piramidales
+          trabajando al mismo tiempo en la corteza cerebral (las señales lentas
+          PPSE/PPSI, que duran entre 10 y 100 ms).
         </p>
 
         <ul className="mt-3.5 space-y-2.5 text-sm leading-relaxed text-muted">
@@ -63,23 +71,33 @@ function TarjetaOrigenCelular({
             •{" "}
             {esPpse ? (
               <>
-                Un <b className="text-cerrados">PPSE</b> en la dendrita apical crea un <i>sumidero</i> de corriente extracelular (negativo arriba) y una <i>fuente</i> en el soma (positivo abajo): un <b className="text-fg">dipolo de corriente</b>.
+                Un <b className="text-cerrados">PPSE</b> en la dendrita apical
+                crea un <i>sumidero</i> de corriente extracelular (negativo
+                arriba) y una <i>fuente</i> en el soma (positivo abajo): un{" "}
+                <b className="text-fg">dipolo de corriente</b>.
               </>
             ) : (
               <>
-                Un <b className="text-abiertos">PPSI</b> inhibitorio hiperpolariza la membrana (entra Cl⁻ / sale K⁺), invirtiendo el dipolo: <i>fuente</i> positiva arriba y <i>sumidero</i> negativo abajo.
+                Un <b className="text-abiertos">PPSI</b> inhibitorio
+                hiperpolariza la membrana (entra Cl⁻ / sale K⁺), invirtiendo el
+                dipolo: <i>fuente</i> positiva arriba y <i>sumidero</i> negativo
+                abajo.
               </>
             )}
           </li>
           <li>
-            • Las piramidales están alineadas en paralelo y perpendiculares a la corteza → sus dipolos se suman (<i>campo abierto</i>).
+            • Las piramidales están alineadas en paralelo y perpendiculares a la
+            corteza → sus dipolos se suman (<i>campo abierto</i>).
           </li>
           <li>
-            • Se requiere la sincronía de <span className="num text-fg">~10⁴–10⁷</span> neuronas en{" "}
-            <span className="num text-fg">≈ 6 cm²</span> de corteza para una señal detectable en el cuero cabelludo.
+            • Se requiere la sincronía de{" "}
+            <span className="num text-fg">~10⁴–10⁷</span> neuronas en{" "}
+            <span className="num text-fg">≈ 6 cm²</span> de corteza para una
+            señal detectable en el cuero cabelludo.
           </li>
           <li>
-            • Giros (radiales) vs. surcos (tangenciales): el EEG es más sensible a fuentes radiales; la MEG a tangenciales.
+            • Giros (radiales) vs. surcos (tangenciales): el EEG es más sensible
+            a fuentes radiales; la MEG a tangenciales.
           </li>
         </ul>
       </div>
@@ -124,7 +142,9 @@ function SumacionSinaptica() {
   }, [sincronia]);
 
   const nNeuronas = 10 ** nReal;
-  const teorico = nNeuronas * (sincronia / 100) + Math.sqrt(nNeuronas) * (1 - sincronia / 100);
+  const teorico =
+    nNeuronas * (sincronia / 100) +
+    Math.sqrt(nNeuronas) * (1 - sincronia / 100);
   return (
     <Tarjeta className="p-4 sm:p-5">
       <TituloTarjeta
@@ -156,10 +176,12 @@ function SumacionSinaptica() {
           <div className="rounded-lg border border-line bg-soft p-3 text-xs">
             <p className="num">N ≈ {nNeuronas.toExponential(1)} neuronas</p>
             <p className="num mt-1">
-              Amplitud relativa ∝ N·s + √N·(1−s) = <b className="text-cerrados">{teorico.toExponential(2)}</b>
+              Amplitud relativa ∝ N·s + √N·(1−s) ={" "}
+              <b className="text-cerrados">{teorico.toExponential(2)}</b>
             </p>
             <p className="mt-1 text-muted">
-              Con baja sincronía la suma crece apenas como √N; con sincronía tálamo-cortical (ej. ritmo alfa) crece proporcionalmente a N.
+              Con baja sincronía la suma crece apenas como √N; con sincronía
+              tálamo-cortical (ej. ritmo alfa) crece proporcionalmente a N.
             </p>
           </div>
         </div>
@@ -171,9 +193,28 @@ function SumacionSinaptica() {
           iaTitulo="Simulador de sumación sináptica (PPSE vs. Potenciales de acción)"
           iaSubtitulo={`Sincronía=${sincronia}% · N≈10^${nReal} neuronas piramidales`}
           series={[
-            { nombre: "Suma de PPSE (10–100 ms)", color: "#F59E0B", x: datos.t, y: datos.sumaPps, ancho: 1.8 },
-            { nombre: "1 neurona (PPSE ×3)", color: "#38BDF8", x: datos.t, y: datos.una.map((v) => v * 3), ancho: 1.2, dash: "dot" },
-            { nombre: "Potenciales de acción (~1 ms, asincrónicos)", color: "#EC4899", x: datos.t, y: datos.sumaAp, ancho: 1.1 },
+            {
+              nombre: "Suma de PPSE (10–100 ms)",
+              color: "#F59E0B",
+              x: datos.t,
+              y: datos.sumaPps,
+              ancho: 1.8,
+            },
+            {
+              nombre: "1 neurona (PPSE ×3)",
+              color: "#38BDF8",
+              x: datos.t,
+              y: datos.una.map((v) => v * 3),
+              ancho: 1.2,
+              dash: "dot",
+            },
+            {
+              nombre: "Potenciales de acción (~1 ms, asincrónicos)",
+              color: "#EC4899",
+              x: datos.t,
+              y: datos.sumaAp,
+              ancho: 1.1,
+            },
           ]}
         />
       </div>
@@ -193,7 +234,7 @@ export function SeccionTeoria() {
       />
       <TarjetaOrigenCelular polaridad={polaridad} onPolaridad={setPolaridad} />
       <TarjetaConduccionVolumen polaridad={polaridad} />
-      <SumacionSinaptica />
+      {/* <SumacionSinaptica /> */}
     </section>
   );
 }
