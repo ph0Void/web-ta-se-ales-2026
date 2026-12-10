@@ -70,6 +70,15 @@ const CAPAS: Capa[] = [
 
 type Polaridad = "ppse" | "ppsi";
 
+/** Orden del recorrido de la señal: corteza → LCR → cráneo → cuero → electrodo. */
+const ORDEN_PASOS: Capa["id"][] = [
+  "corteza",
+  "lcr",
+  "craneo",
+  "cuero",
+  "electrodo",
+];
+
 /**
  * Diagrama anatómico curvo AMPLIADO y animado de la conducción de volumen.
  * Cada capa es clicable; la animación muestra el dipolo, la dispersión del campo
@@ -87,22 +96,66 @@ export function TarjetaConduccionVolumen({
 
   // Recorrido automático didáctico: corteza → LCR → cráneo → cuero → electrodo
   useEffect(() => {
-    const orden: Capa["id"][] = [
-      "corteza",
-      "lcr",
-      "craneo",
-      "cuero",
-      "electrodo",
-    ];
-    const t = setInterval(() => setPaso((p) => (p + 1) % orden.length), 2600);
+    const t = setInterval(
+      () => setPaso((p) => (p + 1) % ORDEN_PASOS.length),
+      2600,
+    );
     return () => clearInterval(t);
   }, []);
 
   const xDipolos = [176, 200, 224, 248, 272, 296];
-  const capaPaso = (
-    ["corteza", "lcr", "craneo", "cuero", "electrodo"] as Capa["id"][]
-  )[paso];
+  const capaPaso = ORDEN_PASOS[paso];
   const resaltar = (id: Capa["id"]) => activa === id || capaPaso === id;
+  // Clic en una capa/chip: fija su ficha Y salta el recorrido a esa etapa,
+  // para que la animación de la señal continúe desde ahí.
+  const seleccionar = (id: Capa["id"]) => {
+    setActiva(id);
+    setPaso(ORDEN_PASOS.indexOf(id));
+  };
+  // Pulso de la señal SEGÚN LA ETAPA: nace fuerte en la corteza, cruza el LCR
+  // casi intacto, se atenúa en el cráneo y llega débil al electrodo.
+  const pulsoEtapa: Record<
+    Capa["id"],
+    { translate: string; trazo: string; opacidad: string; color: string }
+  > = {
+    corteza: {
+      translate: "0 14; 0 0; 0 -12",
+      trazo: "5.5;5.5;4.6",
+      opacidad: "0.95;0.95;0.85",
+      color: "#22D3EE",
+    },
+    lcr: {
+      translate: "0 -28; 0 -40; 0 -52",
+      trazo: "4.6;4.6;3.2",
+      opacidad: "0.9;0.88;0.7",
+      color: "#38BDF8",
+    },
+    craneo: {
+      translate: "0 -62; 0 -80; 0 -98",
+      trazo: "2.6;2.3;1.8",
+      opacidad: "0.55;0.45;0.4",
+      color: "#7DD3FC",
+    },
+    cuero: {
+      translate: "0 -108; 0 -120; 0 -130",
+      trazo: "1.6;1.5;1.3",
+      opacidad: "0.4;0.35;0.3",
+      color: "#94A3B8",
+    },
+    electrodo: {
+      translate: "0 -134; 0 -142; 0 -146",
+      trazo: "1.4;1.2;1.2",
+      opacidad: "0.35;0.5;0",
+      color: "#A5F3FC",
+    },
+  };
+  const pulso = pulsoEtapa[capaPaso];
+  const esEtapaElectrodo = capaPaso === "electrodo";
+  const opacidadSenal = esEtapaElectrodo
+    ? 1
+    : capaPaso === "cuero"
+      ? 0.55
+      : 0.3;
 
   return (
     <Tarjeta className="p-4 sm:p-5">
@@ -145,6 +198,9 @@ export function TarjetaConduccionVolumen({
                   <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.75" />
                   <stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
                 </radialGradient>
+                <clipPath id="monitorClip">
+                  <rect x="336" y="34" width="144" height="18" />
+                </clipPath>
                 <filter
                   id="brillo"
                   x="-25%"
@@ -179,7 +235,7 @@ export function TarjetaConduccionVolumen({
 
               {/* Cascos anatómicos: corteza, LCR, cráneo, cuero */}
               <g
-                onClick={() => setActiva("corteza")}
+                onClick={() => seleccionar("corteza")}
                 className="cursor-pointer"
               >
                 <path
@@ -202,7 +258,7 @@ export function TarjetaConduccionVolumen({
                 </text>
               </g>
 
-              <g onClick={() => setActiva("lcr")} className="cursor-pointer">
+              <g onClick={() => seleccionar("lcr")} className="cursor-pointer">
                 <path
                   d="M 26 180 Q 250 96 474 180 L 474 196 Q 250 112 26 196 Z"
                   fill={resaltar("lcr") ? "#0284C7" : "#0E4F70"}
@@ -221,7 +277,7 @@ export function TarjetaConduccionVolumen({
                 </text>
               </g>
 
-              <g onClick={() => setActiva("craneo")} className="cursor-pointer">
+              <g onClick={() => seleccionar("craneo")} className="cursor-pointer">
                 <path
                   d="M 26 146 Q 250 62 474 146 L 474 174 Q 250 90 26 174 Z"
                   fill={resaltar("craneo") ? "#64748B" : "#475569"}
@@ -240,7 +296,7 @@ export function TarjetaConduccionVolumen({
                 </text>
               </g>
 
-              <g onClick={() => setActiva("cuero")} className="cursor-pointer">
+              <g onClick={() => seleccionar("cuero")} className="cursor-pointer">
                 <path
                   d="M 26 110 Q 250 26 474 110 L 474 140 Q 250 56 26 140 Z"
                   fill={resaltar("cuero") ? "#B45309" : "#854D0E"}
@@ -261,7 +317,7 @@ export function TarjetaConduccionVolumen({
 
               {/* Dipolos piramidales con carga viajando */}
               <g
-                onClick={() => setActiva("corteza")}
+                onClick={() => seleccionar("corteza")}
                 className="cursor-pointer"
               >
                 {xDipolos.map((x, idx) => (
@@ -357,53 +413,48 @@ export function TarjetaConduccionVolumen({
                 </text>
               </g>
 
-              {/* Pulsos ascendentes corteza → electrodo (como en origen-senal-eeg.svg):
-                  nacen fuertes, cruzan el LCR casi intactos y se atenúan en el cráneo */}
-              {[
-                "M 150 252 Q 250 176 350 252",
-                "M 186 240 Q 250 178 314 240",
-                "M 214 230 Q 250 186 286 230",
-              ].map((d, k) => (
-                <path
-                  key={d}
-                  d={d}
-                  fill="none"
-                  stroke="#22D3EE"
-                  strokeWidth="5.5"
-                  strokeLinecap="round"
-                  opacity="0"
-                  pointerEvents="none"
-                >
-                  <animateTransform
-                    attributeName="transform"
-                    type="translate"
-                    calcMode="linear"
-                    keyTimes="0;0.14;0.34;0.62;0.86;1"
-                    values="0 18; 0 0; 0 -40; 0 -85; 0 -120; 0 -140"
-                    dur="4s"
-                    begin={`${k * 1.33}s`}
-                    repeatCount="indefinite"
-                  />
-                  <animate
-                    attributeName="opacity"
-                    calcMode="linear"
-                    keyTimes="0;0.14;0.34;0.62;0.86;1"
-                    values="0;0.95;0.9;0.45;0.35;0"
-                    dur="4s"
-                    begin={`${k * 1.33}s`}
-                    repeatCount="indefinite"
-                  />
-                  <animate
-                    attributeName="stroke-width"
-                    calcMode="linear"
-                    keyTimes="0;0.14;0.34;0.62;0.86;1"
-                    values="5.5;5.5;4.6;2.3;1.5;1.2"
-                    dur="4s"
-                    begin={`${k * 1.33}s`}
-                    repeatCount="indefinite"
-                  />
-                </path>
-              ))}
+              {/* Pulso ascendente SEGÚN LA ETAPA en curso (key reinicia el SMIL
+                  al cambiar de paso): fuerte en corteza/LCR, atenuado en el cráneo */}
+              <g key={capaPaso} pointerEvents="none">
+                {[
+                  "M 150 252 Q 250 176 350 252",
+                  "M 186 240 Q 250 178 314 240",
+                  "M 214 230 Q 250 186 286 230",
+                ].map((d) => (
+                  <path
+                    key={d}
+                    d={d}
+                    fill="none"
+                    stroke={pulso.color}
+                    strokeWidth={pulso.trazo.split(";")[0]}
+                    strokeLinecap="round"
+                    opacity={pulso.opacidad.split(";")[0]}
+                  >
+                    <animateTransform
+                      attributeName="transform"
+                      type="translate"
+                      calcMode="linear"
+                      values={pulso.translate}
+                      dur="2.6s"
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="opacity"
+                      calcMode="linear"
+                      values={pulso.opacidad}
+                      dur="2.6s"
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="stroke-width"
+                      calcMode="linear"
+                      values={pulso.trazo}
+                      dur="2.6s"
+                      repeatCount="indefinite"
+                    />
+                  </path>
+                ))}
+              </g>
 
               {/* Dispersión del campo por LCR hacia el electrodo */}
               <path
@@ -443,26 +494,94 @@ export function TarjetaConduccionVolumen({
 
               {/* Electrodo con halo pulsante */}
               <g
-                onClick={() => setActiva("electrodo")}
+                onClick={() => seleccionar("electrodo")}
                 className="cursor-pointer"
               >
                 <circle cx="250" cy="52" r="30" fill="url(#haloElectrodo)">
-                  {/* Destella al ritmo de llegada de los pulsos (cada ~1,33 s) */}
+                  {/* Destella fuerte solo cuando la señal llega (etapa electrodo) */}
                   <animate
                     attributeName="r"
-                    values="18;36;18"
-                    dur="1.33s"
-                    begin="0.12s"
+                    values={esEtapaElectrodo ? "20;44;20" : "26;32;26"}
+                    dur={esEtapaElectrodo ? "0.9s" : "2.6s"}
                     repeatCount="indefinite"
                   />
                   <animate
                     attributeName="opacity"
-                    values="0.3;0.95;0.3"
-                    dur="1.33s"
-                    begin="0.12s"
+                    values={
+                      esEtapaElectrodo ? "0.35;0.95;0.35" : "0.35;0.55;0.35"
+                    }
+                    dur={esEtapaElectrodo ? "0.9s" : "2.6s"}
                     repeatCount="indefinite"
                   />
                 </circle>
+                {/* Cable y mini-monitor de la señal registrada (como en el SVG) */}
+                <path
+                  d="M 272 44 Q 300 22 326 30"
+                  fill="none"
+                  stroke="#94A3B8"
+                  strokeWidth="2"
+                  pointerEvents="none"
+                />
+                <rect
+                  x="326"
+                  y="10"
+                  width="164"
+                  height="60"
+                  rx="10"
+                  fill="#0F1B33"
+                  fillOpacity="0.95"
+                  stroke="#22D3EE"
+                  strokeOpacity={esEtapaElectrodo ? 0.9 : 0.4}
+                  strokeWidth="1.2"
+                  pointerEvents="none"
+                />
+                <circle
+                  cx="338"
+                  cy="24"
+                  r="3"
+                  fill="#22D3EE"
+                  pointerEvents="none"
+                />
+                <text
+                  x="346"
+                  y="28"
+                  fill="#E2E8F0"
+                  fontSize="10.5"
+                  fontWeight="700"
+                  pointerEvents="none"
+                >
+                  Señal registrada
+                </text>
+                <g clipPath="url(#monitorClip)" pointerEvents="none">
+                  <path
+                    d="M 336 43 q 7 -7 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0 t 15 0"
+                    fill="none"
+                    stroke="#22D3EE"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    opacity={opacidadSenal}
+                  >
+                    <animateTransform
+                      attributeName="transform"
+                      type="translate"
+                      calcMode="linear"
+                      values="0 0; -30 0"
+                      dur="1.2s"
+                      repeatCount="indefinite"
+                    />
+                  </path>
+                </g>
+                <text
+                  x="338"
+                  y="63"
+                  fill="#67E8F9"
+                  fontSize="9.5"
+                  pointerEvents="none"
+                >
+                  {esEtapaElectrodo
+                    ? "10–100 µV · ¡señal muy debilitada!"
+                    : "en camino… aún no llega"}
+                </text>
                 <rect
                   x="228"
                   y="40"
@@ -474,18 +593,6 @@ export function TarjetaConduccionVolumen({
                   strokeWidth={resaltar("electrodo") ? 2.8 : 1.2}
                   filter={resaltar("electrodo") ? "url(#brillo)" : undefined}
                 />
-                <text
-                  x="282"
-                  y="53"
-                  fill="#22D3EE"
-                  fontSize="12"
-                  fontWeight="800"
-                >
-                  Electrodo
-                </text>
-                <text x="282" y="67" fill="#67E8F9" fontSize="10">
-                  registra 10–100 µV
-                </text>
               </g>
 
               {/* Leyenda de atenuación */}
@@ -517,15 +624,16 @@ export function TarjetaConduccionVolumen({
               <button
                 key={c.id}
                 type="button"
-                onClick={() => setActiva(c.id)}
+                aria-pressed={activa === c.id}
+                onClick={() => seleccionar(c.id)}
                 className={cn(
                   "rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-all",
-                  activa === c.id
+                  capaPaso === c.id
                     ? "bg-soft shadow-sm"
                     : "border-line text-muted hover:text-fg",
                 )}
                 style={
-                  activa === c.id
+                  capaPaso === c.id
                     ? { borderColor: c.acento, color: c.acento }
                     : undefined
                 }
