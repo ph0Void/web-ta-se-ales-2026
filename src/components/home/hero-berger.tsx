@@ -139,7 +139,20 @@ export function HeroBerger() {
       <div className="relative overflow-hidden rounded-2xl border border-line bg-card p-6 md:p-8">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-abiertos/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-64 w-64 rounded-full bg-cerrados/15 blur-3xl" />
-        <div className="relative">
+        {/* Fondo lateral derecho: ilustración animada del Efecto Berger. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-[92%] opacity-35 select-none [mask-image:linear-gradient(to_right,transparent,black_28%)] motion-reduce:hidden [-webkit-mask-image:linear-gradient(to_right,transparent,black_28%)] sm:w-[75%] lg:w-[54%] lg:opacity-90"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- SVG animado: debe servirse tal cual, sin optimizar. */}
+          <img
+            src="/svg/efecto-berger-fondo.svg"
+            alt=""
+            draggable={false}
+            className="h-full w-full object-cover object-[72%_center] lg:object-contain lg:object-right"
+          />
+        </div>
+        <div className="relative z-10 lg:max-w-[60%]">
           <Insignia color="brand">
             Introducción a la Electroencefalografía (EEG)
           </Insignia>
