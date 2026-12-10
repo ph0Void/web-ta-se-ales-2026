@@ -27,6 +27,7 @@ Thumbs.db
 .idea/
 
 .opencode/
+AGENTS.md
 
 # Logs
 *.log
