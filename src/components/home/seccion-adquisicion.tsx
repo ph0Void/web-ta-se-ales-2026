@@ -2,7 +2,6 @@
 
 import {
   Activity,
-  ArrowRight,
   Cable,
   CheckCircle2,
   Cpu,
@@ -11,14 +10,18 @@ import {
   GitBranch,
   Layers,
   Monitor,
+  Pause,
+  Play,
   Radio,
   ShieldAlert,
   Sliders,
   Zap,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { EncabezadoSeccion, Tarjeta } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { CADENA_SVG } from "./cadena-svg";
 import { AliasingDemo } from "./aliasing-demo";
 import { CmrrDemo } from "./cmrr-demo";
 
@@ -109,10 +112,102 @@ const ETAPAS = [
   },
 ];
 
+/**
+ * Zonas clicables sobre los 6 paneles del SVG en línea (viewBox recortado
+ * 0 68 1200 430; paneles originales x=24/426/828, y=78/306, 348×182).
+ */
+const PANEL_POSICIONES = [
+  { left: "2%", top: "2.3%", width: "29%", height: "42.3%" },
+  { left: "35.5%", top: "2.3%", width: "29%", height: "42.3%" },
+  { left: "69%", top: "2.3%", width: "29%", height: "42.3%" },
+  { left: "2%", top: "55.3%", width: "29%", height: "42.3%" },
+  { left: "35.5%", top: "55.3%", width: "29%", height: "42.3%" },
+  { left: "69%", top: "55.3%", width: "29%", height: "42.3%" },
+];
+
 export function CadenaAdquisicion() {
   const [sel, setSel] = useState(1);
+  const [pausado, setPausado] = useState(false);
+  const [restan, setRestan] = useState(0);
+  const reducir = useReducedMotion();
+  const pausaRef = useRef<number | undefined>(undefined);
+  const cuentaRef = useRef<number | undefined>(undefined);
+  const tourRef = useRef<number | undefined>(undefined);
+  const pausaManualRef = useRef(false);
   const e = ETAPAS.find((x) => x.id === sel) ?? ETAPAS[0];
   const IconoActivo = e.icono;
+
+  const limpiarPausa = () => {
+    if (pausaRef.current !== undefined)
+      window.clearTimeout(pausaRef.current);
+    if (cuentaRef.current !== undefined)
+      window.clearInterval(cuentaRef.current);
+    pausaRef.current = undefined;
+    cuentaRef.current = undefined;
+  };
+
+  // Recorrido guiado: avanza una etapa cada 3,5 s (salvo pausa o movimiento reducido)
+  useEffect(() => {
+    if (pausado || reducir) return;
+    tourRef.current = window.setInterval(
+      () => setSel((s) => (s % ETAPAS.length) + 1),
+      3500,
+    );
+    return () => {
+      if (tourRef.current !== undefined)
+        window.clearInterval(tourRef.current);
+      tourRef.current = undefined;
+    };
+  }, [pausado, reducir]);
+
+  // Limpieza de temporizadores al desmontar
+  useEffect(
+    () => () => {
+      if (pausaRef.current !== undefined)
+        window.clearTimeout(pausaRef.current);
+      if (cuentaRef.current !== undefined)
+        window.clearInterval(cuentaRef.current);
+    },
+    [],
+  );
+
+  // Clic en una etapa: muestra su concepto, pausa el recorrido 8 s y reanuda desde ahí.
+  // Si el usuario pausó manualmente, la pausa se mantiene (sin cuenta atrás).
+  const seleccionar = (id: number) => {
+    if (tourRef.current !== undefined) {
+      window.clearInterval(tourRef.current);
+      tourRef.current = undefined;
+    }
+    setSel(id);
+    if (reducir || pausaManualRef.current) return;
+    setPausado(true);
+    setRestan(8);
+    limpiarPausa();
+    cuentaRef.current = window.setInterval(
+      () => setRestan((r) => Math.max(0, r - 1)),
+      1000,
+    );
+    pausaRef.current = window.setTimeout(() => {
+      if (cuentaRef.current !== undefined)
+        window.clearInterval(cuentaRef.current);
+      cuentaRef.current = undefined;
+      pausaRef.current = undefined;
+      if (!pausaManualRef.current) setPausado(false);
+      setRestan(0);
+    }, 8000);
+  };
+
+  const alternarPausa = () => {
+    limpiarPausa();
+    setRestan(0);
+    if (pausado) {
+      pausaManualRef.current = false;
+      setPausado(false);
+    } else {
+      pausaManualRef.current = true;
+      setPausado(true);
+    }
+  };
 
   return (
     <Tarjeta className="p-5">
@@ -122,55 +217,88 @@ export function CadenaAdquisicion() {
             <Sliders size={17} />
           </span>
           <div>
-            <h3 className="text-sm font-bold tracking-tight">Cadena de adquisición de EEG (6 etapas)</h3>
-            <p className="text-[11px] text-muted">Haz clic en cada bloque de instrumentación para inspeccionar sus especificaciones</p>
+            <h3 className="text-sm font-bold tracking-tight">
+              Cadena de adquisición de EEG (6 etapas)
+            </h3>
+            <p className="text-[11px] text-muted">
+              Recorrido guiado automático · Haz clic en cualquier etapa del
+              diagrama para pausarlo e inspeccionar sus especificaciones
+            </p>
           </div>
+        </div>
+        <div className="flex items-center gap-2 motion-reduce:hidden">
+            <span
+              className={cn(
+                "flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-semibold",
+                pausado
+                  ? "border-line bg-soft text-fg"
+                  : "border-line text-muted",
+              )}
+            >
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  !pausado && "animate-pulse",
+                )}
+                style={{ background: pausado ? "#94A3B8" : e.color }}
+              />
+              {pausado
+                ? restan > 0
+                  ? `Pausado · reanuda en ${restan}s`
+                  : "Pausado"
+                : "Ciclo guiado · 3,5 s/etapa"}
+            </span>
+            <button
+              type="button"
+              onClick={alternarPausa}
+              aria-label={pausado ? "Reanudar recorrido" : "Pausar recorrido"}
+              className="grid h-7 w-7 place-items-center rounded-lg border border-line bg-card text-muted transition-colors hover:text-fg"
+            >
+              {pausado ? <Play size={13} /> : <Pause size={13} />}
+            </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
-        {ETAPAS.map((x, i) => {
-          const activo = sel === x.id;
-          return (
-            <div key={x.id} className="relative flex items-stretch">
-              <button
-                type="button"
-                onClick={() => setSel(x.id)}
-                className={cn(
-                  "flex w-full flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-all",
-                  activo ? "bg-card shadow-md ring-1" : "border-line bg-card/60 hover:bg-soft",
-                )}
-                style={activo ? { borderColor: x.color, boxShadow: `0 4px 16px -4px ${x.fondo}` } : undefined}
-              >
-                <div className="flex w-full items-center justify-between">
-                  <span
-                    className="num rounded-full px-1.5 py-0.5 text-[10px] font-bold"
-                    style={{ background: x.fondo, color: x.color }}
-                  >
-                    0{x.id}
-                  </span>
-                  {i < ETAPAS.length - 1 && <ArrowRight size={13} className=" text-muted xl:opacity-60" />}
-                </div>
-                <div
-                  className="grid h-10 w-10 place-items-center rounded-xl transition-transform"
-                  style={{ background: x.fondo, color: x.color }}
-                >
-                  <x.icono size={20} />
-                </div>
-                <span className="text-xs font-semibold leading-tight text-fg">{x.nombre}</span>
-                <span className="num text-[10px] font-medium text-muted">{x.resumen}</span>
-              </button>
-            </div>
-          );
-        })}
+      {/* Diagrama SVG animado de la cadena, en línea: sus animaciones se
+          pausan al pulsar una etapa y su anillo sigue a la etapa activa */}
+      <div
+        className={cn(
+          "cadena-svg relative mb-4 rounded-xl border border-line bg-white p-1.5 [&_svg]:h-auto [&_svg]:w-full",
+          pausado && "cadena-pausada",
+        )}
+      >
+        <style>{`.cadena-svg .ring-1, .cadena-svg .ring-2, .cadena-svg .ring-3, .cadena-svg .ring-4, .cadena-svg .ring-5, .cadena-svg .ring-6 { animation: none !important; opacity: 0 !important; } .cadena-svg .ring-${sel} { opacity: 1 !important; } @media (prefers-reduced-motion: reduce) { .cadena-svg svg * { animation-play-state: paused !important; } }`}</style>
+        {pausado && (
+          <style>{`.cadena-pausada svg * { animation-play-state: paused !important; }`}</style>
+        )}
+        <div dangerouslySetInnerHTML={{ __html: CADENA_SVG }} />
+        {ETAPAS.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            onClick={() => seleccionar(x.id)}
+            aria-pressed={sel === x.id}
+            aria-label={`Etapa ${x.id}: ${x.nombre} — ver concepto`}
+            title={`${x.id}. ${x.nombre}`}
+            className="absolute cursor-pointer rounded-2xl transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            style={PANEL_POSICIONES[x.id - 1]}
+          />
+        ))}
       </div>
 
-      <div
-        className="mt-4 rounded-xl border bg-soft/60 p-4 transition-colors"
+      <motion.div
+        key={e.id}
+        initial={reducir ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="mt-4 rounded-xl border bg-soft/60 p-4"
         style={{ borderColor: e.color }}
       >
         <div className="flex items-center gap-2.5">
-          <span className="grid h-7 w-7 place-items-center rounded-lg" style={{ background: e.fondo, color: e.color }}>
+          <span
+            className="grid h-7 w-7 place-items-center rounded-lg"
+            style={{ background: e.fondo, color: e.color }}
+          >
             <IconoActivo size={15} />
           </span>
           <p className="text-sm font-bold">
@@ -183,12 +311,16 @@ export function CadenaAdquisicion() {
         <ul className="mt-2.5 grid gap-1.5 text-xs sm:grid-cols-2">
           {e.specs.map((s) => (
             <li key={s} className="flex items-start gap-2 text-fg/90">
-              <CheckCircle2 size={13} className="mt-0.5 shrink-0" style={{ color: e.color }} />
+              <CheckCircle2
+                size={13}
+                className="mt-0.5 shrink-0"
+                style={{ color: e.color }}
+              />
               <span>{s}</span>
             </li>
           ))}
         </ul>
-      </div>
+      </motion.div>
     </Tarjeta>
   );
 }
@@ -228,15 +360,50 @@ function TablasHardware() {
   ];
 
   const specs = [
-    { k: "Impedancia piel-electrodo", v: "< 5–10 kΩ", icono: Cable, color: "#0EA5E9" },
+    {
+      k: "Impedancia piel-electrodo",
+      v: "< 5–10 kΩ",
+      icono: Cable,
+      color: "#0EA5E9",
+    },
     { k: "CMRR a 50/60 Hz", v: "> 100 dB", icono: Zap, color: "#10B981" },
-    { k: "Impedancia de entrada", v: "> 100 MΩ", icono: ShieldAlert, color: "#8B5CF6" },
-    { k: "Ruido referido a entrada", v: "< 1–2 µVrms", icono: Activity, color: "#F59E0B" },
-    { k: "Ancho de banda clínico", v: "0.1 – 100 Hz", icono: Filter, color: "#06B6D4" },
+    {
+      k: "Impedancia de entrada",
+      v: "> 100 MΩ",
+      icono: ShieldAlert,
+      color: "#8B5CF6",
+    },
+    {
+      k: "Ruido referido a entrada",
+      v: "< 1–2 µVrms",
+      icono: Activity,
+      color: "#F59E0B",
+    },
+    {
+      k: "Ancho de banda clínico",
+      v: "0.1 – 100 Hz",
+      icono: Filter,
+      color: "#06B6D4",
+    },
     { k: "Resolución del ADC", v: "16–24 bits", icono: Cpu, color: "#EC4899" },
-    { k: "Frecuencia de muestreo", v: "250–2 000 Hz (160 Hz PhysioNet)", icono: Gauge, color: "#14B8A6" },
-    { k: "Corriente de fuga máxima", v: "< 10 µA (IEC 60601-1)", icono: ShieldAlert, color: "#EF4444" },
-    { k: "Amplitud EEG superficial", v: "10–100 µV (ECoG: 0.5–1.5 mV)", icono: Layers, color: "#F59E0B" },
+    {
+      k: "Frecuencia de muestreo",
+      v: "250–2 000 Hz (160 Hz PhysioNet)",
+      icono: Gauge,
+      color: "#14B8A6",
+    },
+    {
+      k: "Corriente de fuga máxima",
+      v: "< 10 µA (IEC 60601-1)",
+      icono: ShieldAlert,
+      color: "#EF4444",
+    },
+    {
+      k: "Amplitud EEG superficial",
+      v: "10–100 µV (ECoG: 0.5–1.5 mV)",
+      icono: Layers,
+      color: "#F59E0B",
+    },
   ];
 
   return (
@@ -247,8 +414,12 @@ function TablasHardware() {
             <GitBranch size={17} />
           </span>
           <div>
-            <h3 className="text-sm font-bold tracking-tight">Montajes y referencia</h3>
-            <p className="text-[11px] text-muted">Configuraciones diferenciales clásicas en clínica e investigación</p>
+            <h3 className="text-sm font-bold tracking-tight">
+              Montajes y referencia
+            </h3>
+            <p className="text-[11px] text-muted">
+              Configuraciones diferenciales clásicas en clínica e investigación
+            </p>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -262,10 +433,16 @@ function TablasHardware() {
             </thead>
             <tbody>
               {montajes.map((m) => (
-                <tr key={m.nombre} className="border-b border-line/60 align-top">
+                <tr
+                  key={m.nombre}
+                  className="border-b border-line/60 align-top"
+                >
                   <td className="py-2.5 pr-3 font-semibold">
                     <span className="inline-flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: m.color }} />
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{ background: m.color }}
+                      />
                       {m.nombre}
                     </span>
                   </td>
@@ -284,18 +461,31 @@ function TablasHardware() {
             <Gauge size={17} />
           </span>
           <div>
-            <h3 className="text-sm font-bold tracking-tight">Especificaciones típicas</h3>
-            <p className="text-[11px] text-muted">Parámetros de bioinstrumentación EEG</p>
+            <h3 className="text-sm font-bold tracking-tight">
+              Especificaciones típicas
+            </h3>
+            <p className="text-[11px] text-muted">
+              Parámetros de bioinstrumentación EEG
+            </p>
           </div>
         </div>
         <div className="divide-y divide-line/60">
           {specs.map((s) => (
-            <div key={s.k} className="flex items-center justify-between gap-2 py-2 text-xs">
+            <div
+              key={s.k}
+              className="flex items-center justify-between gap-2 py-2 text-xs"
+            >
               <span className="flex items-center gap-2 text-muted">
-                <s.icono size={14} style={{ color: s.color }} className="shrink-0" />
+                <s.icono
+                  size={14}
+                  style={{ color: s.color }}
+                  className="shrink-0"
+                />
                 <span>{s.k}</span>
               </span>
-              <span className="num text-right font-semibold text-fg">{s.v}</span>
+              <span className="num text-right font-semibold text-fg">
+                {s.v}
+              </span>
             </div>
           ))}
         </div>
@@ -313,7 +503,7 @@ export function SeccionAdquisicion() {
         descripcion="Del electrodo al software: amplificación diferencial, rechazo de modo común (CMRR), filtrado antialiasing, conversión ADC y criterio de Nyquist."
       />
       <CadenaAdquisicion />
-      <TablasHardware />
+      {/* <TablasHardware /> */}
       <CmrrDemo />
       <AliasingDemo />
     </section>
