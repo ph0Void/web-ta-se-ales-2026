@@ -1,119 +1,281 @@
 "use client";
 
-import { Activity, BookOpen, Brain, Gamepad2, Moon, Zap } from "lucide-react";
 import Link from "next/link";
 import { Boton } from "@/components/ui/button";
-import { EncabezadoSeccion, Insignia, Tarjeta, TituloTarjeta } from "@/components/ui/card";
+import {
+  EncabezadoSeccion,
+  Tarjeta,
+  TituloTarjeta,
+} from "@/components/ui/card";
+
+/**
+ * Stack REAL del proyecto (package.json + uso verificado en src/):
+ * solo librerías, herramientas y tecnologías con las que está hecho Berger Lab.
+ * (drizzle-orm / pg / dotenv figuran en package.json por la plantilla, pero
+ * no se importan en src/ y no se listan.)
+ */
+const LIBRERIAS = [
+  {
+    n: "Next.js",
+    v: "16.4.6",
+    c: "#0EA5E9",
+    para: "Framework de la aplicación: App Router, renderizado en servidor (SSR) y rutas API (/api/*).",
+  },
+  {
+    n: "React",
+    v: "19.2.6",
+    c: "#38BDF8",
+    para: "Biblioteca de componentes de todas las vistas: Inicio, Datos, Demo, Historial y Ajustes.",
+  },
+  {
+    n: "Zustand",
+    v: "5.1",
+    c: "#F59E0B",
+    para: "Estado global en memoria de la demo, la configuración y la interfaz (stores en src/lib/store).",
+  },
+  {
+    n: "Framer Motion",
+    v: "14",
+    c: "#EC4899",
+    para: "Animaciones e interacciones: conducción de volumen, cadena de adquisición, línea de tiempo y transiciones del Modo Presentación.",
+  },
+  {
+    n: "React Flow (@xyflow/react)",
+    v: "13",
+    c: "#8B5CF6",
+    para: "Diagrama de 8 nodos del pipeline de la Demo con tooltips y simulación guiada.",
+  },
+  {
+    n: "MediaPipe Tasks Vision",
+    v: "1.2.3",
+    c: "#10B981",
+    para: "Face Landmarker para detectar ojos y calcular el EAR en vivo, con modelo y WASM locales (offline).",
+  },
+  {
+    n: "Prisma Client",
+    v: "6.16",
+    c: "#64748B",
+    para: "Persistencia de experimentos en SQLite: sesiones, eventos oculares, métricas espectrales y configuración.",
+  },
+  {
+    n: "Plotly.js (cartesian)",
+    v: "4.3",
+    c: "#EF4444",
+    para: "Gráficas interactivas: series temporales, PSD de Welch, espectrogramas STFT y mapas topográficos.",
+  },
+  {
+    n: "ml-matrix",
+    v: "6.15",
+    c: "#F97316",
+    para: "Álgebra matricial del FastICA propio (descomposición en valores propios y proyecciones).",
+  },
+  {
+    n: "PapaParse + SheetJS (xlsx)",
+    v: "5.7 · 0.18",
+    c: "#22C55E",
+    para: "Lectura de archivos subidos por el usuario en CSV, XLSX/XLS (y EDF con el cargador propio).",
+  },
+  {
+    n: "Zod",
+    v: "4.6",
+    c: "#6366F1",
+    para: "Validación de esquemas en las rutas API y de la configuración de la aplicación.",
+  },
+  {
+    n: "Utilidades de interfaz",
+    v: "varias",
+    c: "#94A3B8",
+    para: "Lucide (iconos), next-themes (tema claro/oscuro), clsx + tailwind-merge (clases cn) y fuentes locales Inter / JetBrains Mono (@fontsource).",
+  },
+];
 
 const HERRAMIENTAS = [
   {
-    n: "MNE-Python",
-    t: "Librería de análisis",
-    c: "#0EA5E9",
-    para: "Es el estándar de la comunidad para analizar EEG y MEG en Python. Sirve para leer registros en muchos formatos (EDF, BIDS), aplicar filtros y ICA, cortar la señal por eventos, calcular espectros, localizar fuentes y hacer estadística.",
-    aporta: "Sus funciones de filtrado de fase cero, Welch y ICA fueron la referencia conceptual que replicamos en TypeScript.",
+    n: "TypeScript",
+    v: "5.9",
+    c: "#3178C6",
+    para: "Tipado estricto de todo el código (motor DSP, API e interfaz); se verifica con npm run typecheck.",
   },
   {
-    n: "EEGLAB",
-    t: "Entorno con interfaz gráfica (MATLAB)",
-    c: "#F59E0B",
-    para: "Permite trabajar sin programar: cargar archivos, inspeccionar la señal, separar componentes independientes para quitar parpadeos, promediar potenciales evocados y explorar el tiempo-frecuencia, con complementos como ICLabel para clasificar artefactos.",
-    aporta: "Inspiró el flujo visual por etapas (carga → filtrado → ICA → análisis) que usamos en la Demo.",
+    n: "Tailwind CSS",
+    v: "4.1",
+    c: "#06B6D4",
+    para: "Estilos de toda la interfaz, compilados con PostCSS (@tailwindcss/postcss).",
   },
   {
-    n: "OpenViBE",
-    t: "Plataforma de BCI en tiempo real",
-    c: "#10B981",
-    para: "Está pensada para construir interfaces cerebro-computadora en vivo conectando bloques visuales: adquisición, filtrado, extracción de características y clasificación. Se usa en rehabilitación y control de dispositivos.",
-    aporta: "Su idea de pipeline de bloques es la misma del diagrama de 8 nodos de la Demo.",
-  },
-  {
-    n: "OpenNeuro",
-    t: "Repositorio de datos abiertos",
+    n: "ESLint",
+    v: "9.39",
     c: "#8B5CF6",
-    para: "Almacena estudios completos de neuroimagen organizados con el estándar BIDS, con metadatos uniformes y versionado, de modo que cualquier laboratorio puede reanalizar los mismos datos.",
-    aporta: "Nos dio la pauta para describir siempre sujeto, canal, frecuencia de muestreo y condiciones.",
+    para: "Análisis estático con eslint-config-next (npm run lint).",
   },
   {
-    n: "PhysioNet",
-    t: "Repositorio de señales fisiológicas",
-    c: "#EC4899",
-    para: "Es el archivo público del MIT que reúne señales biomédicas de libre acceso. De aquí proviene eegmmidb: 109 sujetos, 64 canales y 160 Hz de muestreo, con registros basales de ojos abiertos (R01) y ojos cerrados (R02) en formato EDF+.",
-    aporta: "Es la única fuente de las señales fisiológicas reales de esta aplicación (cohorte local de 10 a 20 sujetos).",
+    n: "Vitest",
+    v: "5.1",
+    c: "#22C55E",
+    para: "Pruebas unitarias del motor DSP y del cargador tabular (npm run test).",
+  },
+  {
+    n: "tsx",
+    v: "4.23",
+    c: "#EAB308",
+    para: "Ejecuta los scripts offline de datos: descarga PhysioNet, precalculo ICA e histórico de cohorte.",
+  },
+  {
+    n: "Prisma CLI",
+    v: "6.16",
+    c: "#64748B",
+    para: "Genera el cliente y mantiene el esquema SQLite (prisma db push / generate).",
+  },
+  {
+    n: "Netlify",
+    v: "plugin 5.16",
+    c: "#00C7B7",
+    para: "Despliegue SSR con @netlify/plugin-nextjs (Node 22); la demo funciona sin base de datos.",
+  },
+  {
+    n: "Node.js",
+    v: "≥ 20.9",
+    c: "#5FA04E",
+    para: "Runtime del servidor, las rutas API y los scripts de datos.",
   },
 ];
 
-const APLICACIONES = [
-  { icono: Moon, t: "Detector de sueño", d: "Estadifica N1–N3 y REM con δ, θ, husos de 12–15 Hz y complejos K." },
-  { icono: Zap, t: "Epilepsia", d: "Detección de puntas, ondas agudas y crisis; monitoreo prolongado en UCI." },
-  { icono: Gamepad2, t: "BCI motora", d: "ERD/ERS mu/beta en C3-Cz-C4 durante imaginería motora (cursor o prótesis)." },
-  { icono: Activity, t: "Potenciales evocados P300", d: "Deletreadores BCI y evaluación cognitiva: pico positivo a ≈300 ms en Pz." },
-  { icono: Brain, t: "Efecto Berger (esta demo)", d: "Reactividad alfa occipital como control de calidad y neurofeedback." },
+const TECNOLOGIAS = [
+  {
+    n: "SQLite (vía Prisma)",
+    v: "local",
+    c: "#64748B",
+    para: "Base de datos de experimentos guardados; en Netlify el FS es de solo lectura y la persistencia requiere BD externa.",
+  },
+  {
+    n: "PhysioNet · eegmmidb (EDF)",
+    v: "datos",
+    c: "#EC4899",
+    para: "Única fuente de EEG real: 109 sujetos en el dataset; cohorte local S001–S020 (R01 ojos abiertos, R02 ojos cerrados).",
+  },
+  {
+    n: "MediaPipe Face Landmarker",
+    v: "float16",
+    c: "#10B981",
+    para: "Modelo de detección facial local (public/mediapipe), sin conexión; el EAR alimenta la demo en vivo.",
+  },
+  {
+    n: "Estándar BIDS + EDF+",
+    v: "convención",
+    c: "#8B5CF6",
+    para: "Organización y metadatos de los datos (sujeto, canal, frecuencia de muestreo y condición).",
+  },
+  {
+    n: "APIs del navegador",
+    v: "web",
+    c: "#38BDF8",
+    para: "Cámara en vivo (getUserMedia), SSE para la demo en streaming y pantalla completa en Modo Presentación.",
+  },
+  {
+    n: "SVG interactivos propios",
+    v: "en línea",
+    c: "#F59E0B",
+    para: "Diagramas animados incrustados (cadena de adquisición, conducción de volumen) generados en el repo.",
+  },
 ];
+
+const BIBLIOGRAFIA = [
+  "Berger, H. (1929). Über das Elektrenkephalogramm des Menschen. Archiv für Psychiatrie und Nervenkrankheiten, 87(1), 527–570.",
+  "Caton, R. (1875). The electric currents of the brain. British Medical Journal, 2, 278.",
+  "Jasper, H. H. (1958). Report of the committee on methods of clinical examination in electroencephalography. Electroencephalography and Clinical Neurophysiology, 10(2), 370–375.",
+  "Gibbs, F. A., Davis, H. & Lennox, W. G. (1935). The electro-encephalogram in epilepsy and in conditions of impaired consciousness. Archives of Neurology and Psychiatry, 34(6), 1133–1148.",
+  "Rechtschaffen, A. & Kales, A. (Eds.). (1968). A Manual of Standardized Terminology, Techniques and Scoring System for Sleep Stages of Human Subjects. UCLA Brain Information Service.",
+  "Vidal, J. J. (1973). Toward direct brain-computer communication. Annual Review of Biophysics and Bioengineering, 2, 157–180.",
+  "Goldberger, A. L. et al. (2000). PhysioBank, PhysioToolkit, and PhysioNet. Circulation, 101(23), e215–e220.",
+  "Schalk, G., McFarland, D. J., Hinterberger, T., Birbaumer, N. & Wolpaw, J. R. (2004). BCI2000: a general-purpose brain-computer interface (BCI) system. IEEE Transactions on Biomedical Engineering, 51(6), 1034–1043.",
+  "Welch, P. D. (1967). The use of fast Fourier transform for the estimation of power spectra. IEEE Transactions on Audio and Electroacoustics, 15(2), 70–73.",
+  "Hyvärinen, A. & Oja, E. (2000). Independent component analysis: algorithms and applications. Neural Networks, 13(4–5), 411–430.",
+  "Butterworth, S. (1930). On the theory of filter amplifiers. Wireless Engineer, 7, 536–541.",
+  "Shannon, C. E. (1949). Communication in the presence of noise. Proceedings of the IRE, 37(1), 10–21.",
+  "Iber, C. et al. (2007). The AASM Manual for the Scoring of Sleep and Associated Events. American Academy of Sleep Medicine.",
+  "Gorgolewski, K. J. et al. (2016). The Brain Imaging Data Structure, a format for organization and annotation of neuroimaging data. Scientific Data, 3, 160025.",
+  "Lugaresi, C. et al. (2019). MediaPipe: A Framework for Building Perception Pipelines. arXiv:1906.08172.",
+  "IEC 60601-1 (2020). Medical electrical equipment — Part 1: General requirements for basic safety and essential performance. International Electrotechnical Commission.",
+];
+
+function GrupoStack({
+  titulo,
+  sub,
+  items,
+}: {
+  titulo: string;
+  sub: string;
+  items: typeof LIBRERIAS;
+}) {
+  return (
+    <Tarjeta className="p-4 sm:p-5">
+      <TituloTarjeta sub={sub}>{titulo}</TituloTarjeta>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map((h) => (
+          <div
+            key={h.n}
+            className="rounded-xl border border-line bg-soft/50 p-3.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-sm font-bold leading-tight" style={{ color: h.c }}>
+                {h.n}
+              </p>
+              <span
+                className="num shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                style={{ background: `${h.c}1f`, color: h.c }}
+              >
+                {h.v}
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted">{h.para}</p>
+          </div>
+        ))}
+      </div>
+    </Tarjeta>
+  );
+}
 
 export function SeccionEcosistema() {
   return (
     <section className="space-y-5">
       <EncabezadoSeccion
         numero="06"
-        titulo="Herramientas estándar y aplicaciones clínicas"
-        descripcion="Para qué sirve cada herramienta del ecosistema EEG y cómo se compara nuestra implementación en Next.js + TypeScript."
+        titulo="Librerías, herramientas, tecnologías y bibliografía"
+        descripcion="Stack real con el que está hecho Berger Lab (versiones de package.json, solo lo que usa el código) y las referencias científicas del proyecto."
       />
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {HERRAMIENTAS.map((h) => (
-          <Tarjeta key={h.n} className="flex flex-col p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-base font-bold" style={{ color: h.c }}>
-                  {h.n}
-                </p>
-                <p className="text-[11px] font-medium text-muted">{h.t}</p>
-              </div>
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg" style={{ background: `${h.c}1f`, color: h.c }}>
-                <BookOpen size={16} />
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-fg/90">{h.para}</p>
-            <p className="mt-2 rounded-lg bg-soft/70 p-2 text-[11px] leading-relaxed text-muted">
-              <b className="text-fg">En Berger Lab:</b> {h.aporta}
-            </p>
-          </Tarjeta>
-        ))}
-        <Tarjeta className="flex flex-col justify-between border-brand/40 bg-brand/8 p-4">
-          <div>
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-base font-bold text-brand">Berger Lab</p>
-                <p className="text-[11px] font-medium text-muted">Esta aplicación · TypeScript</p>
-              </div>
-              <Insignia color="brand">Implementación propia</Insignia>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-fg/90">
-              Todo el procesamiento (lectura EDF, Notch, Butterworth de fase cero, FastICA, Welch, STFT y mapas
-              topográficos) está escrito en TypeScript y corre en el servidor y en el navegador, sin depender de Python.
-              La visión ocular usa MediaPipe local y los experimentos se guardan en SQLite con Prisma.
-            </p>
-          </div>
-          <Link href="/datos" className="mt-3 text-xs font-semibold text-brand underline">
-            Ver el analizador universal →
-          </Link>
-        </Tarjeta>
-      </div>
+      <GrupoStack
+        titulo="Librerías de la aplicación"
+        sub="Dependencias de ejecución importadas en src/ (package.json)"
+        items={LIBRERIAS}
+      />
+
+      <GrupoStack
+        titulo="Herramientas de desarrollo y despliegue"
+        sub="Compilación, calidad, pruebas y publicación"
+        items={HERRAMIENTAS}
+      />
+
+      <GrupoStack
+        titulo="Tecnologías, datos y plataforma"
+        sub="Persistencia, fuente de datos, visión y APIs del navegador"
+        items={TECNOLOGIAS}
+      />
 
       <Tarjeta className="p-4 sm:p-5">
-        <TituloTarjeta sub="Campos de aplicación del EEG que se apoyan en las herramientas anteriores">
-          Aplicaciones clínicas y tecnológicas
+        <TituloTarjeta sub="Referencias citadas a lo largo de la exposición (Secciones 01–06)">
+          Bibliografía
         </TituloTarjeta>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {APLICACIONES.map((a) => (
-            <div key={a.t} className="rounded-xl border border-line bg-soft/50 p-3.5">
-              <a.icono size={21} className="text-brand" />
-              <p className="mt-2 text-sm font-semibold">{a.t}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{a.d}</p>
-            </div>
+        <ol className="space-y-1.5 text-xs leading-relaxed text-fg/90">
+          {BIBLIOGRAFIA.map((r, idx) => (
+            <li key={r} className="flex gap-2">
+              <span className="num shrink-0 font-bold text-brand">
+                {idx + 1}.
+              </span>
+              <span>{r}</span>
+            </li>
           ))}
-        </div>
+        </ol>
       </Tarjeta>
 
       <div className="flex justify-center py-2">
