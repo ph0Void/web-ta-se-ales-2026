@@ -24,7 +24,7 @@ const CAPAS: Capa[] = [
     espesor: "Copa Ø 6–10 mm",
     acento: "#22D3EE",
     resumen:
-      "Transduce las corrientes iónicas del cuero cabelludo en corriente electrónica sin polarizarse. Siempre mide una diferencia de potencial respecto a un electrodo de referencia.",
+      "Transduce las corrientes iónicas del cuero cabelludo en corriente electrónica sin polarizarse.",
   },
   {
     id: "cuero",
@@ -357,34 +357,52 @@ export function TarjetaConduccionVolumen({
                 </text>
               </g>
 
-              {/* Frentes de onda que suben desde la corteza */}
-              {[0, 1, 2].map((k) => (
-                <circle
-                  key={k}
-                  cx="250"
-                  cy="330"
-                  r="12"
+              {/* Pulsos ascendentes corteza → electrodo (como en origen-senal-eeg.svg):
+                  nacen fuertes, cruzan el LCR casi intactos y se atenúan en el cráneo */}
+              {[
+                "M 150 252 Q 250 176 350 252",
+                "M 186 240 Q 250 178 314 240",
+                "M 214 230 Q 250 186 286 230",
+              ].map((d, k) => (
+                <path
+                  key={d}
+                  d={d}
                   fill="none"
                   stroke="#22D3EE"
-                  strokeWidth="1.6"
-                  opacity="0.5"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  opacity="0"
                   pointerEvents="none"
                 >
-                  <animate
-                    attributeName="r"
-                    values="14;150"
-                    dur="3.6s"
-                    begin={`${k * 1.2}s`}
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    calcMode="linear"
+                    keyTimes="0;0.14;0.34;0.62;0.86;1"
+                    values="0 18; 0 0; 0 -40; 0 -85; 0 -120; 0 -140"
+                    dur="4s"
+                    begin={`${k * 1.33}s`}
                     repeatCount="indefinite"
                   />
                   <animate
                     attributeName="opacity"
-                    values="0.55;0"
-                    dur="3.6s"
-                    begin={`${k * 1.2}s`}
+                    calcMode="linear"
+                    keyTimes="0;0.14;0.34;0.62;0.86;1"
+                    values="0;0.95;0.9;0.45;0.35;0"
+                    dur="4s"
+                    begin={`${k * 1.33}s`}
                     repeatCount="indefinite"
                   />
-                </circle>
+                  <animate
+                    attributeName="stroke-width"
+                    calcMode="linear"
+                    keyTimes="0;0.14;0.34;0.62;0.86;1"
+                    values="5.5;5.5;4.6;2.3;1.5;1.2"
+                    dur="4s"
+                    begin={`${k * 1.33}s`}
+                    repeatCount="indefinite"
+                  />
+                </path>
               ))}
 
               {/* Dispersión del campo por LCR hacia el electrodo */}
@@ -429,10 +447,19 @@ export function TarjetaConduccionVolumen({
                 className="cursor-pointer"
               >
                 <circle cx="250" cy="52" r="30" fill="url(#haloElectrodo)">
+                  {/* Destella al ritmo de llegada de los pulsos (cada ~1,33 s) */}
                   <animate
                     attributeName="r"
-                    values="20;40"
-                    dur="2.2s"
+                    values="18;36;18"
+                    dur="1.33s"
+                    begin="0.12s"
+                    repeatCount="indefinite"
+                  />
+                  <animate
+                    attributeName="opacity"
+                    values="0.3;0.95;0.3"
+                    dur="1.33s"
+                    begin="0.12s"
                     repeatCount="indefinite"
                   />
                 </circle>
@@ -517,36 +544,46 @@ export function TarjetaConduccionVolumen({
               de las capas de la cabeza hasta llegar al electrodo?
             </p>
             <p>
-              La señal del EEG no proviene de los impulsos rápidos de una sola
-              neurona, sino de la **suma de millones de neuronas piramidales**
-              trabajando al mismo tiempo en la corteza cerebral, las cuales
-              generan ondas lentas (de 10 a 100 ms) llamadas **PPSE**
-              (*Potenciales Postsinápticos Excitatorios*) y **PPSI**
-              (*Potenciales Postsinápticos Inhibitorios*). Para llegar hasta el
-              electrodo en la superficie, esta actividad eléctrica debe
-              atravesar el líquido cefalorraquídeo, el cuero cabelludo y el
-              **cráneo**, que al ser unas 80 veces menos conductor actúa como un
-              **filtro espacial pasa-bajos**: difumina la señal y limita nuestra
-              precisión para ubicar su origen exacto a unos pocos centímetros.
+              El EEG no nace de una sola neurona, sino de la{" "}
+              <strong className="font-semibold text-fg">
+                suma de millones de neuronas piramidales
+              </strong>{" "}
+              activas a la vez en la corteza. Sus ondas lentas (10–100 ms)
+              —<strong className="font-semibold text-fg">PPSE</strong> (
+              <em>potenciales postsinápticos excitatorios</em>) y{" "}
+              <strong className="font-semibold text-fg">PPSI</strong> (
+              <em>inhibitorios</em>)— se propagan por conducción de volumen y
+              deben cruzar el{" "}
+              <strong className="font-semibold text-fg">LCR</strong>, el{" "}
+              <strong className="font-semibold text-fg">cráneo</strong> y el
+              cuero cabelludo. El cráneo, ~80× menos conductor, actúa como{" "}
+              <strong className="font-semibold text-fg">
+                filtro espacial pasa-bajos
+              </strong>{" "}
+              que difumina la señal y limita la precisión al ubicar su origen
+              a unos pocos centímetros.
             </p>
           </div>
 
           <div>
             <p className="font-semibold text-fg">Consecuencias prácticas</p>
-            <ul className="mt-1.5 space-y-1.5 text-xs leading-relaxed">
+            <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-xs leading-relaxed marker:text-muted">
               <li>
-                • Amplitud en cuero cabelludo:{" "}
-                <b className="num text-fg">10–100 µV</b> (frente a 0.5–1.5 mV en
-                ECoG).
+                <strong className="font-semibold text-fg">Amplitud:</strong>{" "}
+                <span className="num font-semibold text-fg">10–100 µV</span>{" "}
+                en el cuero cabelludo, frente a 0.5–1.5 mV en ECoG.
               </li>
               <li>
-                • <b className="text-fg">Problema inverso</b> mal planteado:
-                infinitas fuentes explican el mismo mapa (se resuelve con
-                dipolos, LORETA o beamforming).
+                <strong className="font-semibold text-fg">
+                  Problema inverso:
+                </strong>{" "}
+                infinitas fuentes explican el mismo mapa; se resuelve con
+                dipolos, LORETA o beamforming.
               </li>
               <li>
-                • El EEG registra <i>diferencias</i> de potencial: siempre es
-                relativo a una <b className="text-fg">referencia</b>.
+                <strong className="font-semibold text-fg">Referencia:</strong>{" "}
+                el EEG mide <em>diferencias</em> de potencial, siempre
+                relativas a una referencia.
               </li>
             </ul>
           </div>
