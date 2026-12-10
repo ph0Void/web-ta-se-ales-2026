@@ -30,41 +30,75 @@ import { useAiChatStore } from "@/lib/store/ai-chat-store";
 import { cn } from "@/lib/utils";
 import { HeroBerger } from "./hero-berger";
 import { SeccionAdquisicion } from "./seccion-adquisicion";
+import { SeccionAplicaciones } from "./seccion-aplicaciones";
+import { SeccionBibliografia } from "./seccion-bibliografia";
 import { SeccionContexto } from "./seccion-contexto";
 import { SeccionEcosistema } from "./seccion-ecosistema";
 import { SeccionEspectral } from "./seccion-espectral";
 import { SeccionRitmos } from "./seccion-ritmos";
 import { SeccionTeoria } from "./seccion-teoria";
 
-const DIAPOSITIVAS: { id: string; titulo: string; contenido: ReactNode }[] = [
-  { id: "berger", titulo: "Introduccion", contenido: <HeroBerger /> },
-  { id: "teoria", titulo: "Marco Teórico", contenido: <SeccionTeoria /> },
+/**
+ * Orden único para el scroll de /inicio y para el Modo Presentación:
+ * Introducción (hero, sin número de sección) + Secciones 01–08.
+ * `numero` es el rótulo «Sección NN» que muestra cada EncabezadoSeccion.
+ */
+const DIAPOSITIVAS: {
+  id: string;
+  titulo: string;
+  numero?: string;
+  contenido: ReactNode;
+}[] = [
+  { id: "berger", titulo: "Introducción", contenido: <HeroBerger /> },
+  { id: "teoria", titulo: "Marco Teórico", numero: "01", contenido: <SeccionTeoria /> },
   {
     id: "contexto",
-    titulo: "Contexto Historico",
+    titulo: "Contexto Histórico",
+    numero: "02",
     contenido: <SeccionContexto />,
   },
   {
     id: "adquisicion",
     titulo: "Cadena de adquisición",
+    numero: "03",
     contenido: <SeccionAdquisicion />,
   },
   {
     id: "ritmos",
     titulo: "Señales y Procesamiento",
+    numero: "04",
     contenido: <SeccionRitmos />,
   },
   {
     id: "espectral",
     titulo: "Análisis Espectral y Frecuencia",
+    numero: "05",
     contenido: <SeccionEspectral />,
   },
   {
     id: "ecosistema",
-    titulo: "Librerias y Bibliografia",
+    titulo: "Librerías, herramientas y tecnologías",
+    numero: "06",
     contenido: <SeccionEcosistema />,
   },
+  {
+    id: "aplicaciones",
+    titulo: "Aplicaciones clínicas y tecnológicas",
+    numero: "07",
+    contenido: <SeccionAplicaciones />,
+  },
+  {
+    id: "bibliografia",
+    titulo: "Bibliografía",
+    numero: "08",
+    contenido: <SeccionBibliografia />,
+  },
 ];
+
+/** «Sección 07 · Aplicaciones clínicas y tecnológicas» (o solo el título en la Introducción). */
+function etiqueta(d: (typeof DIAPOSITIVAS)[number]) {
+  return d.numero ? `Sección ${d.numero} · ${d.titulo}` : d.titulo;
+}
 
 export function InicioView() {
   const [ppt, setPpt] = useState(false);
@@ -144,13 +178,13 @@ export function InicioView() {
           className="mb-5 flex gap-1.5 overflow-x-auto pb-1 sm:flex-wrap"
           aria-label="Secciones"
         >
-          {DIAPOSITIVAS.map((d, k) => (
+          {DIAPOSITIVAS.map((d) => (
             <a
               key={d.id}
               href={`#sec-${d.id}`}
               className="shrink-0 rounded-full border border-line bg-card px-3 py-1 text-xs font-medium text-muted hover:text-brand"
             >
-              {k + 1}. {d.titulo}
+              {etiqueta(d)}
             </a>
           ))}
         </nav>
@@ -176,7 +210,7 @@ export function InicioView() {
         >
           <div className="flex items-center justify-between gap-2 border-b border-line bg-card px-3 py-2 sm:px-5">
             <p className="truncate text-xs font-semibold sm:text-sm">
-              Berger Lab · {DIAPOSITIVAS[idx].titulo}
+              Berger Lab · {etiqueta(DIAPOSITIVAS[idx])}
             </p>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <Boton
@@ -228,7 +262,7 @@ export function InicioView() {
             >
               {DIAPOSITIVAS.map((d, k) => (
                 <option key={d.id} value={k}>
-                  {k + 1}. {d.titulo}
+                  {etiqueta(d)}
                 </option>
               ))}
             </Selector>

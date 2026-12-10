@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Image as ImagenIcono, Loader2, Square, UploadCloud } from "lucide-react";
+import { Camera, Image as ImagenIcono, Loader2, Pause, UploadCloud } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Boton } from "@/components/ui/button";
 import { Selector } from "@/components/ui/controls";
@@ -58,6 +58,9 @@ export function EntradaVisual({
   const [live, setLive] = useState<Live>(LIVE_VACIO);
   const [sobre, setSobre] = useState(false);
   const [hayImagen, setHayImagen] = useState(false);
+  // Último fotograma capturado al pausar/detener: sin esto, al cortar las
+  // pistas del stream el <video> queda en negro (bg-slate-950 del panel).
+  const [congelado, setCongelado] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -97,6 +100,28 @@ export function EntradaVisual({
   }, []);
 
   const detenerCamara = useCallback((detenerFlujo = true) => {
+    // Congelar el fotograma actual ANTES de cortar las pistas: detener el
+    // MediaStream deja el <video> en negro, así que la pausa se muestra con
+    // esta captura (espejada, como se ve en vivo) en lugar del fondo vacío.
+    const video = videoRef.current;
+    if (streamRef.current && video && video.readyState >= 2 && video.videoWidth > 0) {
+      try {
+        const c = document.createElement("canvas");
+        c.width = video.videoWidth;
+        c.height = video.videoHeight;
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.translate(c.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, 0, 0);
+          const ov = overlayRef.current;
+          if (ov && ov.width > 0) ctx.drawImage(ov, 0, 0, c.width, c.height);
+          setCongelado(c.toDataURL("image/jpeg", 0.85));
+        }
+      } catch {
+        // Si la captura falla se mantiene el comportamiento anterior (panel vacío).
+      }
+    }
     cancelAnimationFrame(rafRef.current);
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -108,7 +133,10 @@ export function EntradaVisual({
 
   const cambiarModoVisual = useCallback(
     (nuevo: ModoVisual) => {
-      if (nuevo === "imagen") detenerCamara(true);
+      if (nuevo === "imagen") {
+        detenerCamara(true);
+        setCongelado(null);
+      }
       setError(null);
       useDemoStore.setState({ modoVisual: nuevo });
     },
@@ -132,6 +160,7 @@ export function EntradaVisual({
       video.srcObject = stream;
       await video.play();
       filtroRef.current.reiniciar();
+      setCongelado(null);
       setActiva(true);
       useDemoStore.setState({ modoVisual: "camara", camaraActiva: true });
       iniciarStream(useDemoStore.getState().sujeto);
@@ -218,6 +247,7 @@ export function EntradaVisual({
   const analizarImagen = useCallback(
     async (src: string, esBlob = false) => {
       detenerCamara(true);
+      setCongelado(null);
       useDemoStore.setState({ modoVisual: "imagen" });
       setError(null);
       setCargando(true);
@@ -339,7 +369,7 @@ export function EntradaVisual({
               </Boton>
             ) : (
               <Boton tamano="sm" variante="peligro" onClick={() => detenerCamara(true)}>
-                <Square size={14} /> Detener cámara
+                <Pause size={14} /> Pausar cámara
               </Boton>
             )}
             <Selector value={camaraId ?? ""} onChange={(e) => onCambioCamara?.(e.target.value || null)} className="h-8 max-w-[230px] text-xs" aria-label="Dispositivo de cámara">
@@ -355,8 +385,24 @@ export function EntradaVisual({
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
             <video ref={videoRef} muted playsInline className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
             <canvas ref={overlayRef} className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+            {!activa && congelado && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- fotograma capturado del propio video al pausar, sin optimizar. */}
+                <img
+                  src={congelado}
+                  alt="Fotograma congelado de la cámara al pausar la demostración"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-x-2 gap-y-1 bg-slate-950/80 px-3 py-2 text-xs text-slate-200 backdrop-blur-sm">
+                  <span className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                    <Pause size={11} /> PAUSADO
+                  </span>
+                  <span>Última imagen de la cámara · pulsa «Activar cámara en vivo» para reanudar.</span>
+                </div>
+              </>
+            )}
             {activa && live.rostro && overlayEtiquetas}
-            {!activa && (
+            {!activa && !congelado && (
               <div className="absolute inset-0 grid place-items-center p-6 text-center text-xs leading-relaxed text-slate-300">
                 <div>
                   <p className="text-sm font-semibold text-white">Cámara web apagada</p>

@@ -134,7 +134,8 @@ src/lib/server/               Prisma, historial, cohorte, IA (proxy OpenAI-compa
 src/lib/store/                Estado Zustand (demo, config, UI, chat IA)
 src/components/home/          Inicio por secciones: hero Berger, teoría (01),
                               contexto (02), adquisición (03), ritmos (04),
-                              espectral (05) y ecosistema/bibliografía (06)
+                              espectral (05), ecosistema (06), aplicaciones (07)
+                              y bibliografía (08)
 src/components/home/cadena-svg.ts  Copia en línea del SVG de la cadena (pausable)
 src/components/               Datos, Demo, Historial, Ajustes, gráficas, IA
 tests/                        Pruebas Vitest del DSP y del cargador tabular
